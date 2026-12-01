@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <meta name="description" content="داشبورد مرکزی مدیریت و پایش پروژه‌های Mobinshr در GitHub">
+  <title>مرکز کنترل پروژه‌ها | Mobinshr</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="https://github.com/Mobinshr" target="_blank" rel="noreferrer" aria-label="پروفایل گیت‌هاب Mobinshr">
+        <span class="brand-mark">M</span>
+        <span class="brand-copy"><strong>MOBINSHR</strong><small>PROJECT CONTROL CENTER</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="live-indicator"><i></i> اتصال به GitHub</span>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="تغییر پوسته" title="تغییر پوسته">◐</button>
+        <button class="refresh-button" id="refreshButton" type="button"><span class="refresh-symbol">↻</span><span>به‌روزرسانی</span></button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> نمای کلی اکوسیستم</div>
+        <h1>مرکز کنترل <span>پروژه‌ها</span></h1>
+        <p>وضعیت توسعه، کنترل کیفیت، ساخت APK و انتشار تمام اپلیکیشن‌ها در یک نگاه.</p>
+        <div class="hero-meta">
+          <span class="status-dot"></span>
+          <span id="connectionText">در انتظار دریافت آخرین اطلاعات از GitHub...</span>
+          <span class="meta-separator">•</span>
+          <span id="lastUpdated">هنوز بررسی نشده</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-core"><span>7</span><small>PROJECTS</small></div>
+        <span class="orbit-node node-a">✓</span><span class="orbit-node node-b">⌘</span><span class="orbit-node node-c">↗</span>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="خلاصه وضعیت">
+      <article class="stat-card">
+        <div class="stat-icon icon-projects">▦</div><div><span class="stat-label">کل پروژه‌ها</span><strong id="totalProjects">۷</strong><small>مخزن فعال</small></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon icon-quality">✓</div><div><span class="stat-label">کنترل کیفیت موفق</span><strong id="qualityCount">—</strong><small>آخرین Quality Gate</small></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon icon-build">⚙</div><div><span class="stat-label">ساخت موفق APK</span><strong id="buildCount">—</strong><small>آخرین فرایند ساخت</small></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon icon-release">↗</div><div><span class="stat-label">انتشارهای پایدار</span><strong id="releaseCount">—</strong><small>نسخه منتشرشده</small></div>
+      </article>
+    </section>
+
+    <section class="projects-section">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> پایش مخازن</div><h2>پروژه‌های من</h2></div>
+        <span class="section-count" id="projectCount">۷ پروژه</span>
+      </div>
+      <div class="toolbar">
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی پروژه..." autocomplete="off"></label>
+        <div class="filter-tabs" role="group" aria-label="فیلتر پروژه‌ها">
+          <button class="filter-tab active" data-filter="all" type="button">همه</button>
+          <button class="filter-tab" data-filter="healthy" type="button">سالم</button>
+          <button class="filter-tab" data-filter="attention" type="button">نیازمند بررسی</button>
+        </div>
+      </div>
+      <div class="project-grid" id="projectGrid" aria-live="polite"></div>
+      <div class="empty-state" id="emptyState" hidden>پروژه‌ای با این جست‌وجو پیدا نشد.</div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-brand"><span class="footer-mark">M</span><span><strong>Mobinshr</strong><small>Project Control Center</small></span></div>
+      <p>ساخته‌شده برای پایش متمرکز پروژه‌ها</p>
+      <a href="https://github.com/Mobinshr/Mobinshr-Dashboard" target="_blank" rel="noreferrer">مخزن داشبورد ↗</a>
+    </footer>
+    <p class="api-note">داده‌ها از API عمومی GitHub دریافت می‌شوند. برای کنترل مصرف سهمیه API، بررسی مجدد فقط با فشردن دکمه «به‌روزرسانی» انجام می‌شود.</p>
+  </main>
+  <noscript><div class="noscript">برای نمایش داشبورد، JavaScript مرورگر را فعال کنید.</div></noscript>
+</body>
+</html>
