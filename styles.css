@@ -102,3 +102,19 @@ h2{font-size:24px;margin:4px 0 0;font-weight:900}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
 .refresh-symbol.spinning{display:inline-block;animation:rotate .8s linear infinite}@keyframes rotate{to{transform:rotate(360deg)}}.status-dot.warning-dot{background:var(--warn);box-shadow:0 0 0 4px #f0b65a1c}
+
+
+/* Runtime diagnostics status: integration is code-ready, but waiting for Sentry DSN and user opt-in. */
+.monitoring-row{
+  margin-top:8px;
+  padding:9px 10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--panel-2);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.monitoring-row span{font-size:10px;color:var(--muted)}
+.monitoring-row strong{font-size:9px;font-weight:800;text-align:left}
