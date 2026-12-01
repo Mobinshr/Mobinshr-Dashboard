@@ -68,6 +68,10 @@ function renderCard(p) {
       <div class="check-item"><span>کنترل کیفیت</span><strong class="check-status ${p.quality}">${label(p.quality)}</strong></div>
       <div class="check-item"><span>ساخت APK</span><strong class="check-status ${p.build}">${label(p.build)}</strong></div>
     </div>
+    <div class="monitoring-row">
+      <span>پایش خطا و عملکرد</span>
+      <strong class="check-status unknown">آماده؛ منتظر DSN و رضایت</strong>
+    </div>
     <div class="card-meta"><span>آخرین اجرا: ${runDate}</span><span>انتشار: ${releaseDate}</span></div>
     <nav class="card-links" aria-label="پیوندهای ${escapeHtml(p.name)}">
       <a href="${p.repoUrl}" target="_blank" rel="noreferrer">مخزن ↗</a>
