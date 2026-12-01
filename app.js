@@ -44,7 +44,7 @@ const label = (status) => LABELS[status] || LABELS.unknown;
 
 function renderCard(p) {
   const overall = overallStatus(p);
-  const overallText = overall === "success" ? "همه بررسی‌ها موفق" : overall === "failure" ? "نیازمند بررسی" : overall === "running" ? "فرایند در حال اجرا" : "وضعیت ناقص";
+  const overallText = p.source === "snapshot" ? "آخرین نتیجه ثبت‌شده" : overall === "success" ? "همه بررسی‌ها موفق" : overall === "failure" ? "نیازمند بررسی" : overall === "running" ? "فرایند در حال اجرا" : "وضعیت ناقص";
   const repo = escapeHtml(p.repo);
   const version = escapeHtml(p.version);
   const releaseDate = p.releaseDate ? dateText(p.releaseDate) : "اطلاعات انتشار";
