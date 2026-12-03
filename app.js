@@ -70,7 +70,7 @@ function renderCard(p) {
     </div>
     <div class="monitoring-row">
       <span>پایش خطا و عملکرد</span>
-      <strong class="check-status unknown">آماده؛ منتظر DSN و رضایت</strong>
+      <strong class="check-status unknown">غیرفعال؛ DSN تنظیم نشده</strong>
     </div>
     <div class="card-meta"><span>آخرین اجرا: ${runDate}</span><span>انتشار: ${releaseDate}</span></div>
     <nav class="card-links" aria-label="پیوندهای ${escapeHtml(p.name)}">
