@@ -5,7 +5,7 @@ const INITIAL_PROJECTS = [
   { repo:"Scanner", name:"Scanner", icon:"▦", version:"1.0.8", accent:"#72d8c0", quality:"success", build:"success" },
   { repo:"File-Manager", name:"File Manager", icon:"▤", version:"0.9.9", accent:"#e4b66b", quality:"success", build:"success" },
   { repo:"Numora", name:"Numora", icon:"∑", version:"1.0.5", accent:"#91a3ff", quality:"success", build:"success" },
-  { repo:"Weather", name:"Qandil Weather", icon:"☁", version:"3.6.17", accent:"#6ebbe8", quality:"success", build:"success" },
+  { repo:"Weather", name:"Qandil Weather", icon:"☁", version:"3.6.27", accent:"#6ebbe8", quality:"success", build:"success" },
   { repo:"Grand-Conquest", name:"Grand Conquest", icon:"♜", version:"0.6.1", accent:"#e18c9a", quality:"success", build:"success", prerelease:true }
 ];
 const LABELS = { success:"موفق", failure:"ناموفق", running:"در حال اجرا", cancelled:"لغوشده", unknown:"نامشخص" };
