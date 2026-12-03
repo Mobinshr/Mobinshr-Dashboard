@@ -69,8 +69,8 @@ function renderCard(p) {
       <div class="check-item"><span>ساخت APK</span><strong class="check-status ${p.build}">${label(p.build)}</strong></div>
     </div>
     <div class="monitoring-row">
-      <span>پایش خطا و عملکرد</span>
-      <strong class="check-status unknown">غیرفعال؛ DSN تنظیم نشده</strong>
+      <span>گزارش‌گیری ابری</span>
+      <strong class="check-status unknown">حذف شده؛ ارسال نمی‌شود</strong>
     </div>
     <div class="card-meta"><span>آخرین اجرا: ${runDate}</span><span>انتشار: ${releaseDate}</span></div>
     <nav class="card-links" aria-label="پیوندهای ${escapeHtml(p.name)}">
