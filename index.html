@@ -8,6 +8,7 @@
   <title>مرکز کنترل پروژه‌ها | Mobinshr</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
+  <script src="./dashboard-logic.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -40,20 +41,20 @@
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-core"><span>7</span><small>PROJECTS</small></div>
+        <div class="hero-core"><span>8</span><small>PROJECTS</small></div>
         <span class="orbit-node node-a">✓</span><span class="orbit-node node-b">⌘</span><span class="orbit-node node-c">↗</span>
       </div>
     </section>
 
     <section class="stats-grid" aria-label="خلاصه وضعیت">
       <article class="stat-card">
-        <div class="stat-icon icon-projects">▦</div><div><span class="stat-label">کل پروژه‌ها</span><strong id="totalProjects">۷</strong><small>مخزن فعال</small></div>
+        <div class="stat-icon icon-projects">▦</div><div><span class="stat-label">کل پروژه‌ها</span><strong id="totalProjects">۸</strong><small>مخزن فعال</small></div>
       </article>
       <article class="stat-card">
         <div class="stat-icon icon-quality">✓</div><div><span class="stat-label">کنترل کیفیت موفق</span><strong id="qualityCount">—</strong><small>آخرین Quality Gate</small></div>
       </article>
       <article class="stat-card">
-        <div class="stat-icon icon-build">⚙</div><div><span class="stat-label">ساخت موفق APK</span><strong id="buildCount">—</strong><small>آخرین فرایند ساخت</small></div>
+        <div class="stat-icon icon-build">⚙</div><div><span class="stat-label">ساخت موفق خروجی</span><strong id="buildCount">—</strong><small>آخرین فرایند ساخت و انتشار</small></div>
       </article>
       <article class="stat-card">
         <div class="stat-icon icon-release">↗</div><div><span class="stat-label">انتشارهای پایدار</span><strong id="releaseCount">—</strong><small>نسخه منتشرشده</small></div>
@@ -63,7 +64,7 @@
     <section class="projects-section">
       <div class="section-heading">
         <div><div class="eyebrow"><span class="eyebrow-line"></span> پایش مخازن</div><h2>پروژه‌های من</h2></div>
-        <span class="section-count" id="projectCount">۷ پروژه</span>
+        <span class="section-count" id="projectCount">۸ پروژه</span>
       </div>
       <div class="toolbar">
         <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی پروژه..." autocomplete="off"></label>

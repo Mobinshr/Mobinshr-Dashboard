@@ -21,3 +21,5 @@ jobs:
           node-version: "22"
       - name: Validate dashboard JavaScript
         run: node --check app.js
+      - name: Test dashboard workflow classification
+        run: node --test tests/*.test.cjs
