@@ -65,3 +65,58 @@ test("non-array workflow responses produce empty classifications", () => {
   assert.equal(result.build, null);
   assert.equal(result.latest, null);
 });
+
+test("snapshot selects only the current SHA and the latest stable release", () => {
+  const { buildProjectSnapshot } = require("../dashboard-logic.js");
+  const currentSha = "current-main";
+  const snapshot = buildProjectSnapshot({
+    repo: "Demo",
+    name: "Demo Project",
+    commit: { sha: currentSha },
+    runs: [
+      { name: "Quality Gate", head_sha: currentSha, status: "completed", conclusion: "success", created_at: "2026-12-15T10:00:00Z", html_url: "https://example.test/quality" },
+      { name: "Build APK", head_sha: currentSha, status: "completed", conclusion: "success", created_at: "2026-12-15T10:01:00Z", html_url: "https://example.test/build" },
+      { name: "Build APK", head_sha: "old-main", status: "completed", conclusion: "failure", created_at: "2026-12-15T10:02:00Z" }
+    ],
+    releases: [
+      { tag_name: "v9.0.0-beta", prerelease: true, draft: false },
+      { tag_name: "v1.2.0", prerelease: false, draft: true },
+      { tag_name: "v1.1.0", prerelease: false, draft: false, published_at: "2026-12-10T12:00:00Z", html_url: "https://example.test/release" }
+    ]
+  });
+
+  assert.equal(snapshot.source, "live");
+  assert.equal(snapshot.currentSha, currentSha);
+  assert.equal(snapshot.quality, "success");
+  assert.equal(snapshot.build, "success");
+  assert.equal(snapshot.version, "1.1.0");
+  assert.equal(snapshot.releaseUrl, "https://example.test/release");
+});
+
+test("snapshot refuses to claim complete health when a current-SHA build check is missing", () => {
+  const { buildProjectSnapshot } = require("../dashboard-logic.js");
+  const snapshot = buildProjectSnapshot({
+    repo: "Demo",
+    commit: { sha: "current-main" },
+    runs: [
+      { name: "Quality Gate", head_sha: "current-main", status: "completed", conclusion: "success" },
+      { name: "Build APK", head_sha: "old-main", status: "completed", conclusion: "success" }
+    ],
+    releases: [
+      { tag_name: "v1.0.0", prerelease: false, draft: false }
+    ]
+  });
+
+  assert.equal(snapshot.quality, "success");
+  assert.equal(snapshot.build, "unknown");
+  assert.equal(snapshot.source, "partial");
+  assert.match(snapshot.runError, /هر دو بررسی/);
+});
+
+test("workflow run statuses keep running, failed and skipped states distinct", () => {
+  const { statusOf } = require("../dashboard-logic.js");
+  assert.equal(statusOf({ status: "in_progress" }), "running");
+  assert.equal(statusOf({ status: "completed", conclusion: "failure" }), "failure");
+  assert.equal(statusOf({ status: "completed", conclusion: "skipped" }), "cancelled");
+  assert.equal(statusOf(null), "unknown");
+});
