@@ -14,17 +14,24 @@ function isBuildWorkflow(run) {
     !/(forecast|accuracy|preview|restore|deploy|pages|quality gate)/.test(name);
 }
 
-function classifyWorkflowRuns(runs) {
+function classifyWorkflowRuns(runs, expectedSha = null) {
   const sorted = [...(Array.isArray(runs) ? runs : [])].sort(
     (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
   );
-  const integrated = sorted.find(isIntegratedPipeline) || null;
-  const quality = sorted.find(run => /quality gate/.test(workflowName(run))) || integrated;
-  const build = sorted.find(isBuildWorkflow) || integrated;
+  const current = expectedSha
+    ? sorted.filter(run => run?.head_sha === expectedSha)
+    : sorted;
+  const integrated = current.find(isIntegratedPipeline) || null;
+  const quality = current.find(run => /quality gate/.test(workflowName(run))) || integrated;
+  const build = current.find(isBuildWorkflow) || integrated;
+  const checks = [quality, build].filter(Boolean).sort(
+    (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  );
   return {
     quality,
     build,
-    latest: sorted[0] || null
+    latest: checks[0] || null,
+    latestAny: current[0] || null
   };
 }
 
