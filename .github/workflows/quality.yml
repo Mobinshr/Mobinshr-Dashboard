@@ -7,6 +7,7 @@ on:
     branches: [main]
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -19,7 +20,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate dashboard JavaScript
-        run: node --check app.js
-      - name: Test dashboard workflow classification
+      - name: Validate dashboard JavaScript and snapshot collector
+        run: |
+          node --check app.js
+          node --check dashboard-logic.js
+          node --check scripts/refresh-dashboard-data.cjs
+      - name: Test dashboard workflow and snapshot logic
         run: node --test tests/*.test.cjs
+      - name: Verify the complete public-repository snapshot can be collected
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/refresh-dashboard-data.cjs

@@ -7,7 +7,7 @@ const INITIAL_PROJECTS = [
   { repo:"Numora", name:"Numora", icon:"∑", version:"—", accent:"#91a3ff", quality:"unknown", build:"unknown" },
   { repo:"Weather", name:"Qandil Weather", icon:"☁", version:"—", accent:"#6ebbe8", quality:"unknown", build:"unknown" },
   { repo:"Grand-Conquest", name:"Grand Conquest", icon:"♜", version:"—", accent:"#e18c9a", quality:"unknown", build:"unknown" },
-  { repo:"Swift-Share", name:"Swift Share", icon:"⇄", version:"—", accent:"#77c8dc", quality:"unknown", build:"unknown", platforms:"Android + Windows" }
+  { repo:"Swift-Share", name:"Swift Share", icon:"⇄", version:"—", accent:"#77c8dc", quality:"unknown", build:"unknown", platforms:"Android + Windows", buildLabel:"ساخت اندروید و ویندوز" }
 ];
 const LABELS = { success:"موفق", failure:"ناموفق", running:"در حال اجرا", cancelled:"لغوشده", unknown:"نامشخص" };
 let projects = INITIAL_PROJECTS.map(p => ({...p, releaseUrl:`https://github.com/${OWNER}/${p.repo}/releases`, repoUrl:`https://github.com/${OWNER}/${p.repo}`, actionsUrl:`https://github.com/${OWNER}/${p.repo}/actions`, qualityUrl:`https://github.com/${OWNER}/${p.repo}/actions`, buildUrl:`https://github.com/${OWNER}/${p.repo}/actions`, releaseDate:null, lastRun:null, runSource:"snapshot", releaseSource:"snapshot", source:"snapshot"}));
@@ -69,7 +69,7 @@ function renderCard(p) {
     </div>
     <div class="check-grid">
       <div class="check-item"><span>کنترل کیفیت</span><strong class="check-status ${p.quality}">${label(p.quality)}</strong></div>
-      <div class="check-item"><span>ساخت APK</span><strong class="check-status ${p.build}">${label(p.build)}</strong></div>
+      <div class="check-item"><span>${escapeHtml(p.buildLabel || "ساخت APK")}</span><strong class="check-status ${p.build}">${label(p.build)}</strong></div>
     </div>
     <div class="monitoring-row">
       <span>گزارش‌گیری ابری</span>
@@ -111,83 +111,67 @@ async function fetchJson(url) {
   return response.json();
 }
 
-async function refreshProject(p) {
-  const base = `https://api.github.com/repos/${OWNER}/${p.repo}`;
-  const [runsResult, releasesResult, commitResult] = await Promise.allSettled([
-    fetchJson(`${base}/actions/runs?per_page=30&branch=main`),
-    fetchJson(`${base}/releases?per_page=10`),
-    fetchJson(`${base}/commits/main`)
-  ]);
-
-  p.runError = null;
-  p.releaseError = null;
-
-  if (runsResult.status === "fulfilled" && commitResult.status === "fulfilled") {
-    const runs = runsResult.value.workflow_runs || [];
-    const sorted = [...runs].sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
-    const currentMainSha = commitResult.value.sha;
-    const selected = DashboardLogic.classifyWorkflowRuns(sorted, currentMainSha);
-    const quality = selected.quality;
-    const build = selected.build;
-
-    p.quality = quality ? statusOf(quality) : "unknown";
-    p.build = build ? statusOf(build) : "unknown";
-    if (quality) p.qualityUrl = quality.html_url || p.actionsUrl;
-    if (build) p.buildUrl = build.html_url || p.actionsUrl;
-    p.lastRun = selected.latest?.updated_at || selected.latest?.created_at || null;
-    p.runSource = "live";
-  } else {
-    p.runSource = "error";
-    p.quality = "unknown";
-    p.build = "unknown";
-    const cause = runsResult.status === "rejected" ? runsResult.reason : commitResult.reason;
-    p.runError = cause?.message || "خواندن وضعیت Actions یا commit شاخهٔ اصلی ناموفق بود";
-  }
-
-  if (releasesResult.status === "fulfilled") {
-    const release = (releasesResult.value || []).find(item => !item.draft && !item.prerelease);
-    if (release) {
-      p.version = getVersion(release, "—");
-      p.prerelease = false;
-      p.releaseUrl = release.html_url || p.releaseUrl;
-      p.releaseDate = release.published_at || release.created_at || null;
-    } else {
-      p.version = "—";
-      p.releaseDate = null;
-      p.releaseError = "انتشار پایدار پیدا نشد";
-    }
-    p.releaseSource = "live";
-  } else {
-    p.releaseSource = "error";
-    p.releaseError = releasesResult.reason?.message || "خواندن نسخهٔ منتشرشده ناموفق بود";
-  }
-
-  p.source = p.runSource === "live" && p.releaseSource === "live" && !p.releaseError
-    ? "live"
-    : (p.runSource === "live" || p.releaseSource === "live" ? "partial" : "snapshot");
-  return p;
-}
-
 async function refreshAll() {
   if (isRefreshing) return;
   isRefreshing = true;
   $("refreshButton").disabled = true;
   $("refreshButton").querySelector(".refresh-symbol").classList.add("spinning");
-  $("connectionText").textContent = "در حال دریافت داده‌ها از GitHub...";
-  const results = await Promise.allSettled(projects.map(refreshProject));
-  const ok = results.filter(r => r.status === "fulfilled" && r.value.source === "live").length;
-  const failed = results.length - ok;
-  render();
-  const now = new Date();
-  $("lastUpdated").textContent = `آخرین بررسی: ${dateText(now.toISOString())}`;
-  const total = projects.length;
-  $("connectionText").textContent = failed === 0
-    ? `اطلاعات هر ${new Intl.NumberFormat("fa-IR").format(total)} مخزن دریافت شد`
-    : `اطلاعات ${new Intl.NumberFormat("fa-IR").format(ok)} از ${new Intl.NumberFormat("fa-IR").format(total)} مخزن دریافت شد؛ برخی درخواست‌ها ناموفق بودند`;
-  $("connectionText").previousElementSibling?.classList.toggle("warning-dot", failed > 0);
-  $("refreshButton").disabled = false;
-  $("refreshButton").querySelector(".refresh-symbol").classList.remove("spinning");
-  isRefreshing = false;
+  $("connectionText").textContent = "در حال دریافت snapshot تأییدشده از GitHub Actions...";
+
+  try {
+    const response = await fetch(`./status.json?refresh=${Date.now()}`, {
+      headers: { "Accept": "application/json" },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error(`فایل وضعیت در دسترس نیست: HTTP ${response.status}`);
+
+    const snapshot = await response.json();
+    if (snapshot?.schema_version !== 1 || !Array.isArray(snapshot.projects)) {
+      throw new Error("ساختار فایل وضعیت معتبر نیست");
+    }
+
+    const byRepo = new Map(snapshot.projects.map(item => [item.repo, item]));
+    projects = projects.map(original => {
+      const live = byRepo.get(original.repo);
+      if (!live) {
+        return {
+          ...original,
+          source: "partial",
+          runSource: "error",
+          releaseSource: "error",
+          runError: "مخزن در snapshot پیدا نشد",
+          releaseError: "دادهٔ انتشار پیدا نشد"
+        };
+      }
+      return {
+        ...original,
+        ...live,
+        source: live.source || "partial",
+        runSource: live.runSource || "partial",
+        releaseSource: live.releaseSource || "partial"
+      };
+    });
+
+    render();
+    const available = projects.filter(p => p.source === "live").length;
+    const total = projects.length;
+    const generatedAt = snapshot.generated_at || null;
+    $("lastUpdated").textContent = generatedAt
+      ? `زمان تهیه داده‌ها: ${dateText(generatedAt)}`
+      : "زمان تهیه داده‌ها نامشخص";
+    $("connectionText").textContent = available === total
+      ? `وضعیت هر ${new Intl.NumberFormat("fa-IR").format(total)} مخزن از snapshot تأییدشده دریافت شد`
+      : `دادهٔ کامل ${new Intl.NumberFormat("fa-IR").format(available)} از ${new Intl.NumberFormat("fa-IR").format(total)} مخزن موجود است؛ موارد ناقص نیازمند بررسی‌اند`;
+    $("connectionText").previousElementSibling?.classList.toggle("warning-dot", available !== total);
+  } catch (error) {
+    render();
+    $("connectionText").textContent = `دریافت snapshot ناموفق بود: ${error?.message || "خطای ناشناخته"}`;
+    $("connectionText").previousElementSibling?.classList.add("warning-dot");
+  } finally {
+    $("refreshButton").disabled = false;
+    $("refreshButton").querySelector(".refresh-symbol").classList.remove("spinning");
+    isRefreshing = false;
+  }
 }
 
 $("refreshButton").addEventListener("click", refreshAll);
