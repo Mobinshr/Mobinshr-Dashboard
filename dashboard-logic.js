@@ -35,7 +35,63 @@ function classifyWorkflowRuns(runs, expectedSha = null) {
   };
 }
 
-const DashboardLogic = { classifyWorkflowRuns };
+function statusOf(run) {
+  if (!run) return "unknown";
+  if (run.status && run.status !== "completed") return "running";
+  if (run.conclusion === "success") return "success";
+  if (["failure", "timed_out", "startup_failure"].includes(run.conclusion)) return "failure";
+  if (["cancelled", "skipped", "neutral"].includes(run.conclusion)) return "cancelled";
+  return "unknown";
+}
+
+function versionFromRelease(release) {
+  const source = `${release?.name || ""} ${release?.tag_name || ""}`;
+  const match = source.match(/v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?/);
+  return match ? match[0].replace(/^v/, "") : "—";
+}
+
+function buildProjectSnapshot({ repo, name, platforms = null, commit, runs, releases }) {
+  if (!repo || !commit?.sha) {
+    throw new TypeError("A repository name and current main commit SHA are required.");
+  }
+
+  const selected = classifyWorkflowRuns(runs, commit.sha);
+  const release = (Array.isArray(releases) ? releases : [])
+    .find(item => !item?.draft && !item?.prerelease) || null;
+  const quality = selected.quality;
+  const build = selected.build;
+  const hasRuns = Boolean(quality && build);
+  const source = hasRuns && release ? "live" : (hasRuns || release ? "partial" : "snapshot");
+
+  return {
+    repo,
+    name: name || repo,
+    platforms,
+    currentSha: commit.sha,
+    version: release ? versionFromRelease(release) : "—",
+    prerelease: false,
+    quality: statusOf(quality),
+    build: statusOf(build),
+    releaseDate: release?.published_at || release?.created_at || null,
+    releaseUrl: release?.html_url || `https://github.com/Mobinshr/${repo}/releases`,
+    releaseTag: release?.tag_name || null,
+    releaseAssets: Array.isArray(release?.assets)
+      ? release.assets.map(asset => ({ name: asset.name, size: asset.size }))
+      : [],
+    lastRun: selected.latest?.updated_at || selected.latest?.created_at || null,
+    qualityUrl: quality?.html_url || `https://github.com/Mobinshr/${repo}/actions`,
+    buildUrl: build?.html_url || `https://github.com/Mobinshr/${repo}/actions`,
+    actionsUrl: `https://github.com/Mobinshr/${repo}/actions`,
+    repoUrl: `https://github.com/Mobinshr/${repo}`,
+    source,
+    runSource: hasRuns ? "live" : "partial",
+    releaseSource: release ? "live" : "partial",
+    runError: hasRuns ? null : "برای کامیت فعلی، هر دو بررسی کیفیت و ساخت پیدا نشدند",
+    releaseError: release ? null : "انتشار پایدار پیدا نشد"
+  };
+}
+
+const DashboardLogic = { classifyWorkflowRuns, statusOf, versionFromRelease, buildProjectSnapshot };
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = DashboardLogic;
