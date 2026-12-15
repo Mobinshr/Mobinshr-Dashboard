@@ -124,16 +124,9 @@ async function refreshProject(p) {
   if (runsResult.status === "fulfilled") {
     const runs = runsResult.value.workflow_runs || [];
     const sorted = [...runs].sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
-    const workflowName = run => (run.name || "").toLowerCase();
-    const isIntegratedPipeline = run => /build.*test.*release|test.*build.*release/.test(workflowName(run));
-    const isBuildWorkflow = run => {
-      const name = workflowName(run);
-      return /(build|release|apk|installer)/.test(name) &&
-        !/(forecast|accuracy|preview|restore|deploy|pages|quality gate)/.test(name);
-    };
-    const quality = sorted.find(run => /quality gate/.test(workflowName(run))) ||
-      sorted.find(isIntegratedPipeline);
-    const build = sorted.find(isBuildWorkflow) || sorted.find(isIntegratedPipeline);
+    const selected = DashboardLogic.classifyWorkflowRuns(sorted);
+    const quality = selected.quality;
+    const build = selected.build;
 
     p.quality = quality ? statusOf(quality) : "unknown";
     p.build = build ? statusOf(build) : "unknown";
