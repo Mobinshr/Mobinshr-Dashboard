@@ -19,7 +19,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate dashboard JavaScript
-        run: node --check app.js
+      - name: Validate dashboard JavaScript and snapshot collector
+        run: |
+          node --check app.js
+          node --check dashboard-logic.js
+          node --check scripts/refresh-dashboard-data.cjs
       - name: Test dashboard workflow classification
         run: node --test tests/*.test.cjs
