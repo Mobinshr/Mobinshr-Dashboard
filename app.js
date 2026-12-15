@@ -113,18 +113,20 @@ async function fetchJson(url) {
 
 async function refreshProject(p) {
   const base = `https://api.github.com/repos/${OWNER}/${p.repo}`;
-  const [runsResult, releasesResult] = await Promise.allSettled([
+  const [runsResult, releasesResult, commitResult] = await Promise.allSettled([
     fetchJson(`${base}/actions/runs?per_page=30&branch=main`),
-    fetchJson(`${base}/releases?per_page=10`)
+    fetchJson(`${base}/releases?per_page=10`),
+    fetchJson(`${base}/commits/main`)
   ]);
 
   p.runError = null;
   p.releaseError = null;
 
-  if (runsResult.status === "fulfilled") {
+  if (runsResult.status === "fulfilled" && commitResult.status === "fulfilled") {
     const runs = runsResult.value.workflow_runs || [];
     const sorted = [...runs].sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
-    const selected = DashboardLogic.classifyWorkflowRuns(sorted);
+    const currentMainSha = commitResult.value.sha;
+    const selected = DashboardLogic.classifyWorkflowRuns(sorted, currentMainSha);
     const quality = selected.quality;
     const build = selected.build;
 
@@ -132,13 +134,14 @@ async function refreshProject(p) {
     p.build = build ? statusOf(build) : "unknown";
     if (quality) p.qualityUrl = quality.html_url || p.actionsUrl;
     if (build) p.buildUrl = build.html_url || p.actionsUrl;
-    p.lastRun = sorted[0]?.updated_at || sorted[0]?.created_at || null;
+    p.lastRun = selected.latest?.updated_at || selected.latest?.created_at || null;
     p.runSource = "live";
   } else {
     p.runSource = "error";
     p.quality = "unknown";
     p.build = "unknown";
-    p.runError = runsResult.reason?.message || "خواندن وضعیت Actions ناموفق بود";
+    const cause = runsResult.status === "rejected" ? runsResult.reason : commitResult.reason;
+    p.runError = cause?.message || "خواندن وضعیت Actions یا commit شاخهٔ اصلی ناموفق بود";
   }
 
   if (releasesResult.status === "fulfilled") {
