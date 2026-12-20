@@ -5,7 +5,7 @@ function workflowName(run) {
 }
 
 function isIntegratedPipeline(run) {
-  return /build.*test.*release|test.*build.*release/.test(workflowName(run));
+  return /build.*(?:test|verify).*release|(?:test|verify).*build.*release|build.*(?:test|verify)|(?:test|verify).*build/.test(workflowName(run));
 }
 
 function isBuildWorkflow(run) {
