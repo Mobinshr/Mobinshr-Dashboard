@@ -120,3 +120,40 @@ test("workflow run statuses keep running, failed and skipped states distinct", (
   assert.equal(statusOf({ status: "completed", conclusion: "skipped" }), "cancelled");
   assert.equal(statusOf(null), "unknown");
 });
+
+
+test("Qandil-W build-and-verify workflow supplies both quality and build status", () => {
+  const sha = "qandil-w-main";
+  const run = {
+    name: "Build and verify Qandil-W",
+    head_sha: sha,
+    status: "completed",
+    conclusion: "success",
+    created_at: "2026-12-20T10:00:00Z"
+  };
+  const result = classifyWorkflowRuns([run], sha);
+  assert.equal(result.quality, run);
+  assert.equal(result.build, run);
+  assert.equal(result.latest, run);
+});
+
+test("a release-backed project without a current-SHA CI run remains explicit partial data", () => {
+  const { buildProjectSnapshot } = require("../dashboard-logic.js");
+  const snapshot = buildProjectSnapshot({
+    repo: "Qandil",
+    name: "Qandil-W",
+    platforms: "Windows",
+    commit: { sha: "docs-only-main" },
+    runs: [
+      { name: "Build and verify Qandil-W", head_sha: "previous-main", status: "completed", conclusion: "success" }
+    ],
+    releases: [
+      { tag_name: "v2.0.1", prerelease: false, draft: false, published_at: "2026-12-18T16:16:30Z" }
+    ]
+  });
+  assert.equal(snapshot.source, "partial");
+  assert.equal(snapshot.version, "2.0.1");
+  assert.equal(snapshot.quality, "unknown");
+  assert.equal(snapshot.build, "unknown");
+  assert.match(snapshot.runError, /هر دو بررسی/);
+});
