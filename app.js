@@ -72,7 +72,7 @@ const dateText = value => {
 };
 const shortDate = value => {
   if (!value) return "—";
-  const date = new Date(value);
+  const date = window.DashboardLogic.parseLocalDate(value);
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("fa-IR", { month:"short", day:"numeric" }).format(date);
 };
 const relativeAge = value => {
