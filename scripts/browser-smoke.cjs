@@ -157,7 +157,7 @@ async function main() {
     assert.equal(await page.locator("#projectGrid .project-card").count(), 9, "all nine projects should render");
     assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "قندیل" }).count(), 2, "Android and Windows Qandil should both be listed");
     assert.equal(await page.locator(".release-card").count(), 9, "release cards should render for all fixture projects");
-    assert.match(await page.locator("#connectionText").textContent(), /9 از 9/, "snapshot status should report all projects");
+    assert.ok((await page.locator("#connectionText").textContent()).includes("۹ از ۹"), "snapshot status should report all projects using Persian digits");
 
     const refreshWorkflow = page.locator(".refresh-workflow-link");
     assert.ok((await refreshWorkflow.getAttribute("href")).endsWith("/actions/workflows/deploy.yml"), "manual run link should open the deploy workflow");
