@@ -157,3 +157,86 @@ test("a release-backed project without a current-SHA CI run remains explicit par
   assert.equal(snapshot.build, "unknown");
   assert.match(snapshot.runError, /هر دو بررسی/);
 });
+
+
+test("detailed snapshot retains downloadable release assets and history", () => {
+  const { buildProjectSnapshot } = require("../dashboard-logic.js");
+  const sha = "main-current";
+  const snapshot = buildProjectSnapshot({
+    repo: "Demo",
+    name: "Demo",
+    platforms: "Android",
+    commit: {
+      sha,
+      commit: {
+        message: "Add release view",
+        author: { name: "Mobin", date: "2026-12-20T10:00:00Z" }
+      },
+      author: { login: "mobin" }
+    },
+    runs: [
+      {
+        id: 77,
+        name: "Build and verify Demo",
+        status: "completed",
+        conclusion: "success",
+        head_sha: sha,
+        created_at: "2026-12-20T10:01:00Z",
+        html_url: "https://github.com/Mobinshr/Demo/actions/runs/77",
+        event: "push",
+        run_number: 12
+      }
+    ],
+    releases: [
+      {
+        name: "Demo 1.2.0",
+        tag_name: "v1.2.0",
+        prerelease: false,
+        draft: false,
+        published_at: "2026-12-20T11:00:00Z",
+        html_url: "https://github.com/Mobinshr/Demo/releases/tag/v1.2.0",
+        assets: [{
+          name: "demo.apk",
+          size: 1048576,
+          download_count: 15,
+          content_type: "application/vnd.android.package-archive",
+          browser_download_url: "https://github.com/Mobinshr/Demo/releases/download/v1.2.0/demo.apk"
+        }]
+      },
+      {
+        name: "Demo 1.3.0 beta",
+        tag_name: "v1.3.0-beta",
+        prerelease: true,
+        draft: false,
+        published_at: "2026-12-21T11:00:00Z",
+        html_url: "https://github.com/Mobinshr/Demo/releases/tag/v1.3.0-beta",
+        assets: []
+      }
+    ],
+    commits: [{
+      sha: "abcdef123456789",
+      html_url: "https://github.com/Mobinshr/Demo/commit/abcdef123456789",
+      commit: {
+        message: "Add release view\n\nDetails",
+        author: { name: "Mobin", date: "2026-12-20T10:00:00Z" }
+      },
+      author: { login: "mobin" }
+    }],
+    issues: [
+      { number: 2, title: "Open item", state: "open", created_at: "2026-12-20T12:00:00Z", html_url: "https://github.com/Mobinshr/Demo/issues/2", labels: [{name:"bug"}] },
+      { number: 3, title: "A pull request", state: "open", pull_request: { url: "https://api.github.com/pulls/3" } }
+    ]
+  });
+
+  assert.equal(snapshot.version, "1.2.0");
+  assert.equal(snapshot.releaseAssets[0].downloadUrl, "https://github.com/Mobinshr/Demo/releases/download/v1.2.0/demo.apk");
+  assert.equal(snapshot.releaseAssets[0].size, 1048576);
+  assert.equal(snapshot.releases.length, 2);
+  assert.equal(snapshot.runHistory[0].state, "success");
+  assert.equal(snapshot.runHistory[0].number, 12);
+  assert.equal(snapshot.commitHistory[0].shortSha, "abcdef1");
+  assert.equal(snapshot.commitHistory[0].message, "Add release view");
+  assert.equal(snapshot.issues.length, 1);
+  assert.equal(snapshot.issues[0].number, 2);
+  assert.equal(snapshot.openIssuesCount, 1);
+});
