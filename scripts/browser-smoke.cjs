@@ -151,6 +151,12 @@ async function main() {
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
+    await context.route("https://fonts.googleapis.com/**", route => route.fulfill({
+      status: 200,
+      contentType: "text/css",
+      body: ""
+    }));
+    await context.route("https://fonts.gstatic.com/**", route => route.abort());
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await page.locator("#projectGrid .project-card").first().waitFor();
     assert.equal(await page.locator("#projectGrid .project-card").count(), 9, "all nine projects should render");
@@ -208,6 +214,12 @@ async function main() {
       locale: "fa-IR"
     });
     const mobile = await mobileContext.newPage();
+    await mobileContext.route("https://fonts.googleapis.com/**", route => route.fulfill({
+      status: 200,
+      contentType: "text/css",
+      body: ""
+    }));
+    await mobileContext.route("https://fonts.gstatic.com/**", route => route.abort());
     await mobile.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await mobile.locator("#projectGrid .project-card").first().waitFor();
     const shellWidth = await mobile.locator(".shell").evaluate(element => element.getBoundingClientRect().width);
