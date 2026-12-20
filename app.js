@@ -44,6 +44,7 @@ const QA_CASES = {
 };
 
 const LABELS = { success:"موفق", failure:"ناموفق", running:"در حال اجرا", cancelled:"لغوشده", unknown:"نامشخص" };
+const QA_STATE_LABELS = { pending:"در انتظار", pass:"قبول", fail:"رد", blocked:"مسدود" };
 let projects = INITIAL_PROJECTS.map(p => ({
   ...p, version:"—", quality:"unknown", build:"unknown",
   releaseUrl:`https://github.com/${OWNER}/${p.repo}/releases`,
@@ -71,7 +72,7 @@ const dateText = value => {
 };
 const shortDate = value => {
   if (!value) return "—";
-  const date = new Date(value);
+  const date = window.DashboardLogic.parseLocalDate(value);
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("fa-IR", { month:"short", day:"numeric" }).format(date);
 };
 const relativeAge = value => {
@@ -83,7 +84,6 @@ const relativeAge = value => {
   return `${days} روز پیش`;
 };
 const statusLabel = status => LABELS[status] || LABELS.unknown;
-const statusOf = run => run?.state || (window.DashboardLogic?.statusOf ? window.DashboardLogic.statusOf(run) : "unknown");
 const numberFa = value => new Intl.NumberFormat("fa-IR").format(Number(value || 0));
 const formatBytes = value => {
   const bytes = Number(value || 0);
@@ -140,7 +140,17 @@ function renderQaList(repo, targetId) {
   target.innerHTML = (QA_CASES[repo] || []).map(([id,title]) => {
     const record = meta.tests[id] || {};
     const state = ["pending","pass","fail","blocked"].includes(record.state) ? record.state : "pending";
-    return `<div class="qa-row">
+    const history = window.DashboardLogic.qaHistoryEntries(record, { device:meta.device, version:meta.version });
+    const historyHtml = history.length ? `<details class="qa-history">
+      <summary>تاریخچهٔ آزمون · ${numberFa(history.length)} نوبت</summary>
+      <div class="qa-history-list">${history.slice().reverse().map(item => `<article class="qa-history-item">
+        <strong class="qa-history-state ${escapeHtml(item.state || "pending")}">${escapeHtml(QA_STATE_LABELS[item.state] || "نامشخص")}</strong>
+        <small>${escapeHtml(item.device || "دستگاه ثبت نشده")} · نسخهٔ ${escapeHtml(item.version || "نامشخص")} · ${dateText(item.updatedAt)}</small>
+        ${item.note ? `<p>${escapeHtml(item.note)}</p>` : ""}
+        ${item.legacy ? '<small>وضعیت ثبت‌شده از نسخهٔ قبلی داشبورد</small>' : ""}
+      </article>`).join("")}</div>
+    </details>` : "";
+    return `<div class="qa-entry"><div class="qa-row">
       <div class="qa-case"><strong>${escapeHtml(title)}</strong><small>${record.updatedAt ? `آخرین ثبت: ${dateText(record.updatedAt)}` : "هنوز ثبت نشده"}</small>
         <input type="text" data-qa-note data-repo="${escapeHtml(repo)}" data-test="${escapeHtml(id)}" value="${escapeHtml(record.note || "")}" placeholder="یادداشت یا جزئیات خطا (اختیاری)">
       </div>
@@ -150,7 +160,7 @@ function renderQaList(repo, targetId) {
         <option value="fail" ${state==="fail"?"selected":""}>رد</option>
         <option value="blocked" ${state==="blocked"?"selected":""}>مسدود</option>
       </select>
-    </div>`;
+    </div>${historyHtml}</div>`;
   }).join("") || '<p class="muted">برای این پروژه آزمونی تعریف نشده است.</p>';
 }
 function updateQaProgress(repo) {
@@ -262,14 +272,12 @@ function renderReleases() {
     </article>`).join("")||'<div class="empty-state">هنوز Releaseای برای نمایش وجود ندارد.</div>';
 }
 function chartDays(days) {
-  const out=[];
-  for(let i=days-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);out.push(d.toISOString().slice(0,10));}
-  return out;
+  return window.DashboardLogic.buildChartDays(days);
 }
 function renderBuildChart() {
   const days=chartDays(14), tally=Object.fromEntries(days.map(day=>[day,{success:0,failure:0}]));
   projects.flatMap(p=>p.runHistory||[]).filter(run=>/(build|release|apk|installer|package)/i.test(run.name))
-    .forEach(run=>{const key=run.date?.slice(0,10);if(tally[key]){if(run.state==="success")tally[key].success++;else if(run.state==="failure")tally[key].failure++;}});
+    .forEach(run=>{const key=window.DashboardLogic.localDateKey(run.date);if(tally[key]){if(run.state==="success")tally[key].success++;else if(run.state==="failure")tally[key].failure++;}});
   const max=Math.max(1,...days.map(day=>tally[day].success+tally[day].failure));
   $("buildChart").innerHTML=`<div class="bar-chart">${days.map(day=>{
     const v=tally[day],s=v.success/max*100,f=v.failure/max*100;
@@ -278,7 +286,7 @@ function renderBuildChart() {
 }
 function renderCommitChart() {
   const days=chartDays(14), tally=Object.fromEntries(days.map(day=>[day,0]));
-  projects.flatMap(p=>p.commitHistory||[]).forEach(commit=>{const key=commit.date?.slice(0,10);if(tally[key]!==undefined)tally[key]++;});
+  projects.flatMap(p=>p.commitHistory||[]).forEach(commit=>{const key=window.DashboardLogic.localDateKey(commit.date);if(tally[key]!==undefined)tally[key]++;});
   const max=Math.max(1,...Object.values(tally));
   $("commitChart").innerHTML=`<div class="bar-chart commit-bars">${days.map(day=>`<div class="bar-day" title="${day}: ${tally[day]} Commit"><div class="bars"><i class="bar-commit" style="height:${tally[day]/max*100}%"></i></div><small>${shortDate(day)}</small></div>`).join("")}</div><div class="chart-foot"><span>کل Commitها: ${numberFa(Object.values(tally).reduce((a,b)=>a+b,0))}</span><span>در ۱۴ روز اخیر</span></div>`;
 }
@@ -448,12 +456,27 @@ $("qaList").addEventListener("change",event=>{
   const target=event.target;
   if(target.matches("[data-qa-state]")){
     const data=qaProjectData(target.dataset.repo);
-    data.tests[target.dataset.test]={...(data.tests[target.dataset.test]||{}),state:target.value,updatedAt:new Date().toISOString()};
-    saveQaStore();target.className=`qa-state ${target.value}`;renderQaList(target.dataset.repo,"qaList");updateQaProgress(target.dataset.repo);renderProjects();
+    const current=data.tests[target.dataset.test]||{};
+    const updatedAt=new Date().toISOString();
+    const history=window.DashboardLogic.appendQaHistory(current,{
+      state:target.value,
+      note:current.note||"",
+      device:data.device||"",
+      version:data.version||"",
+      updatedAt
+    },{device:data.device,version:data.version});
+    data.tests[target.dataset.test]={...current,state:target.value,updatedAt,history};
+    saveQaStore();renderQaList(target.dataset.repo,"qaList");updateQaProgress(target.dataset.repo);renderProjects();
   }
   if(target.matches("[data-qa-note]")){
     const data=qaProjectData(target.dataset.repo);
-    data.tests[target.dataset.test]={...(data.tests[target.dataset.test]||{}),note:target.value,updatedAt:new Date().toISOString()};
+    const current=data.tests[target.dataset.test]||{};
+    const updatedAt=new Date().toISOString();
+    const history=window.DashboardLogic.qaHistoryEntries(current,{device:data.device,version:data.version});
+    if(history.length){
+      history[history.length-1]={...history[history.length-1],note:target.value,updatedAt};
+    }
+    data.tests[target.dataset.test]={...current,note:target.value,updatedAt,...(history.length?{history}:{})};
     saveQaStore();renderQaList(target.dataset.repo,"qaList");updateQaProgress(target.dataset.repo);
   }
 });

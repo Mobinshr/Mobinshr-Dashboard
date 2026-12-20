@@ -161,9 +161,74 @@ function buildProjectSnapshot({
   };
 }
 
+function parseLocalDate(value) {
+  if (typeof value === "string" && value.length === 10 && value[4] === "-" && value[7] === "-") {
+    const parts = value.split("-");
+    if (parts[0].length !== 4 || parts[1].length !== 2 || parts[2].length !== 2) {
+      return new Date(Number.NaN);
+    }
+    const [year, month, day] = parts.map(Number);
+    if (![year, month, day].every(Number.isFinite)) return new Date(Number.NaN);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      return new Date(Number.NaN);
+    }
+    return date;
+  }
+  return value instanceof Date ? new Date(value.getTime()) : new Date(value);
+}
+
+function localDateKey(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function buildChartDays(days, referenceDate = new Date()) {
+  if (!Number.isInteger(days) || days < 1 || days > 366) return [];
+  const base = referenceDate instanceof Date ? new Date(referenceDate.getTime()) : new Date(referenceDate);
+  if (Number.isNaN(base.getTime())) return [];
+  base.setHours(12, 0, 0, 0);
+  const output = [];
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const day = new Date(base.getTime());
+    day.setDate(day.getDate() - offset);
+    output.push(localDateKey(day));
+  }
+  return output;
+}
+
+function qaHistoryEntries(record, defaults = {}) {
+  const saved = Array.isArray(record?.history)
+    ? record.history.filter(item => item && typeof item === "object" && !Array.isArray(item))
+    : [];
+  if (saved.length) return saved;
+
+  const hasLegacyResult = ["pending", "pass", "fail", "blocked"].includes(record?.state) ||
+    Boolean(record?.note) || Boolean(record?.updatedAt);
+  if (!hasLegacyResult) return [];
+  return [{
+    state: ["pending", "pass", "fail", "blocked"].includes(record.state) ? record.state : "pending",
+    note: String(record.note || ""),
+    device: String(defaults.device || ""),
+    version: String(defaults.version || ""),
+    updatedAt: record.updatedAt || null,
+    legacy: true
+  }];
+}
+
+function appendQaHistory(record, entry, defaults = {}, limit = 50) {
+  const previous = qaHistoryEntries(record, defaults);
+  return [...previous, { ...entry }].slice(-Math.max(1, Math.min(200, limit)));
+}
+
 const DashboardLogic = {
   classifyWorkflowRuns, statusOf, versionFromRelease, mapRelease, mapRun,
-  mapCommit, mapIssue, buildProjectSnapshot
+  mapCommit, mapIssue, buildProjectSnapshot, parseLocalDate, localDateKey, buildChartDays,
+  qaHistoryEntries, appendQaHistory
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = DashboardLogic;

@@ -12,12 +12,12 @@ permissions:
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Validate dashboard JavaScript and snapshot collector
@@ -27,6 +27,12 @@ jobs:
           node --check scripts/refresh-dashboard-data.cjs
       - name: Test dashboard workflow and snapshot logic
         run: node --test tests/*.test.cjs
+      - name: Install pinned browser test runtime
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install Chromium for browser smoke tests
+        run: npx playwright install --with-deps chromium
+      - name: Verify dashboard UI in Chromium
+        run: node scripts/browser-smoke.cjs
       - name: Verify the complete public-repository snapshot can be collected
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

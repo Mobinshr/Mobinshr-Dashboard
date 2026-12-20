@@ -240,3 +240,67 @@ test("detailed snapshot retains downloadable release assets and history", () => 
   assert.equal(snapshot.issues[0].number, 2);
   assert.equal(snapshot.openIssuesCount, 1);
 });
+
+
+test("chart dates use local calendar days instead of UTC date slicing", () => {
+  const previousTz = process.env.TZ;
+  process.env.TZ = "Europe/Zurich";
+  try {
+    const { parseLocalDate, localDateKey, buildChartDays } = require("../dashboard-logic.js");
+    assert.equal(localDateKey("2026-12-20T23:30:00.000Z"), "2026-12-21");
+    assert.equal(parseLocalDate("2026-12-21").getDate(), 21);
+    assert.equal(parseLocalDate("2026-12-21").getMonth(), 11);
+    assert.ok(Number.isNaN(parseLocalDate("2026-02-30").getTime()));
+    assert.deepEqual(
+      buildChartDays(3, new Date(2026, 11, 21, 0, 15, 0)),
+      ["2026-12-19", "2026-12-20", "2026-12-21"]
+    );
+    assert.equal(localDateKey("not-a-date"), null);
+    assert.deepEqual(buildChartDays(0), []);
+  } finally {
+    if (previousTz === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTz;
+  }
+});
+
+test("device QA history preserves prior runs and migrates legacy single-result entries", () => {
+  const { qaHistoryEntries, appendQaHistory } = require("../dashboard-logic.js");
+  const legacy = {
+    state: "pass",
+    note: "Installed successfully",
+    updatedAt: "2026-12-19T10:00:00.000Z"
+  };
+  const migrated = qaHistoryEntries(legacy, { device: "Huawei Y8p", version: "4.0.4" });
+  assert.equal(migrated.length, 1);
+  assert.equal(migrated[0].legacy, true);
+  assert.equal(migrated[0].device, "Huawei Y8p");
+
+  const next = appendQaHistory(legacy, {
+    state: "fail",
+    note: "App closed after launch",
+    device: "Huawei Y8p",
+    version: "4.0.5",
+    updatedAt: "2026-12-20T10:00:00.000Z"
+  }, { device: "Huawei Y8p", version: "4.0.4" });
+  assert.equal(next.length, 2);
+  assert.equal(next[0].state, "pass");
+  assert.equal(next[1].state, "fail");
+  assert.equal(next[1].version, "4.0.5");
+});
+
+test("device QA history is bounded to the latest configured entries", () => {
+  const { appendQaHistory } = require("../dashboard-logic.js");
+  const existing = {
+    history: [
+      { state: "pass", updatedAt: "2026-12-18T10:00:00.000Z" },
+      { state: "fail", updatedAt: "2026-12-19T10:00:00.000Z" }
+    ]
+  };
+  const result = appendQaHistory(existing, {
+    state: "pass",
+    updatedAt: "2026-12-20T10:00:00.000Z"
+  }, {}, 2);
+  assert.equal(result.length, 2);
+  assert.equal(result[0].state, "fail");
+  assert.equal(result[1].state, "pass");
+});
