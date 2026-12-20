@@ -15,7 +15,7 @@ const PROJECTS = [
   { repo: "Scanner", name: "Scanner" },
   { repo: "File-Manager", name: "File Manager" },
   { repo: "Numora", name: "Numora" },
-  { repo: "Weather", name: "آب و هوا" },
+  { repo: "Weather", name: "قندیل", platforms: "Android" },
   { repo: "Qandil", name: "قندیل", platforms: "Windows" },
   { repo: "Grand-Conquest", name: "Grand Conquest" },
   { repo: "Swift-Share", name: "Swift Share", platforms: "Android + Windows" }
