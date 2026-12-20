@@ -123,7 +123,8 @@ function qaProjectData(repo) {
   return qaStore[repo];
 }
 function qaState(repo, testId) {
-  return qaProjectData(repo).tests[testId]?.state || "pending";
+  const state = qaProjectData(repo).tests[testId]?.state;
+  return ["pending","pass","fail","blocked"].includes(state) ? state : "pending";
 }
 function testCounts(repo) {
   const tests = QA_CASES[repo] || [];
@@ -138,7 +139,7 @@ function renderQaList(repo, targetId) {
   const meta = qaProjectData(repo);
   target.innerHTML = (QA_CASES[repo] || []).map(([id,title]) => {
     const record = meta.tests[id] || {};
-    const state = record.state || "pending";
+    const state = ["pending","pass","fail","blocked"].includes(record.state) ? record.state : "pending";
     return `<div class="qa-row">
       <div class="qa-case"><strong>${escapeHtml(title)}</strong><small>${record.updatedAt ? `آخرین ثبت: ${dateText(record.updatedAt)}` : "هنوز ثبت نشده"}</small>
         <input type="text" data-qa-note data-repo="${escapeHtml(repo)}" data-test="${escapeHtml(id)}" value="${escapeHtml(record.note || "")}" placeholder="یادداشت یا جزئیات خطا (اختیاری)">
@@ -249,7 +250,7 @@ function changelogHtml(release) {
   return `<details class="changelog"><summary>مشاهدهٔ تغییرات نسخه</summary><pre>${escapeHtml(release.body)}</pre></details>`;
 }
 function renderReleases() {
-  const all=projects.flatMap(p=>(p.releases||[]).map(release=>({project:p,release})))
+  const all=projects.flatMap(p=>(p.releases||[]).slice().sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,2).map(release=>({project:p,release})))
     .sort((a,b)=>new Date(b.release.date||0)-new Date(a.release.date||0)).slice(0,18);
   $("releaseGrid").innerHTML=all.map(({project:p,release:r})=>`
     <article class="release-card">
