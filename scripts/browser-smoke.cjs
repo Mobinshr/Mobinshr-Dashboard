@@ -152,7 +152,7 @@ async function main() {
       body: JSON.stringify(snapshot)
     }));
 
-    await page.goto(baseUrl, { waitUntil: "networkidle" });
+    await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await page.locator("#projectGrid .project-card").first().waitFor();
     assert.equal(await page.locator("#projectGrid .project-card").count(), 9, "all nine projects should render");
     assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "قندیل" }).count(), 2, "Android and Windows Qandil should both be listed");
@@ -214,7 +214,7 @@ async function main() {
       contentType: "application/json",
       body: JSON.stringify(snapshot)
     }));
-    await mobile.goto(baseUrl, { waitUntil: "networkidle" });
+    await mobile.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await mobile.locator("#projectGrid .project-card").first().waitFor();
     const shellWidth = await mobile.locator(".shell").evaluate(element => element.getBoundingClientRect().width);
     assert.ok(shellWidth <= 390, "dashboard shell should fit a 390px mobile viewport");
