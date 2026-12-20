@@ -151,14 +151,32 @@ async function main() {
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("console", message => console.log("BROWSER " + message.type() + ": " + message.text()));
+    page.on("requestfailed", request => console.log("REQUEST FAILED " + request.url() + ": " + (request.failure()?.errorText || "unknown")));
+    page.on("response", response => {
+      if (response.status() >= 400) console.log("HTTP " + response.status() + " " + response.url());
+    });
     await context.route("https://fonts.googleapis.com/**", route => route.fulfill({
       status: 200,
       contentType: "text/css",
       body: ""
     }));
     await context.route("https://fonts.gstatic.com/**", route => route.abort());
-    await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-    await page.locator("#projectGrid .project-card").first().waitFor();
+    const mainResponse = await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    if (!mainResponse || !mainResponse.ok()) throw new Error("Dashboard HTML did not load successfully.");
+    try {
+      await page.locator("#projectGrid .project-card").first().waitFor({ timeout: 15000 });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => ({
+        readyState: document.readyState,
+        dashboardLogic: typeof window.DashboardLogic,
+        connection: document.querySelector("#connectionText")?.textContent || "missing",
+        projectCards: document.querySelectorAll("#projectGrid .project-card").length,
+        scripts: Array.from(document.scripts).map(script => script.src)
+      }));
+      console.error("DASHBOARD DIAGNOSTIC " + JSON.stringify(diagnostic));
+      throw error;
+    }
     assert.equal(await page.locator("#projectGrid .project-card").count(), 9, "all nine projects should render");
     assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "قندیل" }).count(), 2, "Android and Windows Qandil should both be listed");
     assert.equal(await page.locator(".release-card").count(), 9, "release cards should render for all fixture projects");
