@@ -84,7 +84,6 @@ const relativeAge = value => {
   return `${days} روز پیش`;
 };
 const statusLabel = status => LABELS[status] || LABELS.unknown;
-const statusOf = run => run?.state || (window.DashboardLogic?.statusOf ? window.DashboardLogic.statusOf(run) : "unknown");
 const numberFa = value => new Intl.NumberFormat("fa-IR").format(Number(value || 0));
 const formatBytes = value => {
   const bytes = Number(value || 0);
