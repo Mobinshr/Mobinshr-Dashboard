@@ -162,8 +162,13 @@ function buildProjectSnapshot({
 }
 
 function parseLocalDate(value) {
-  if (typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
-    const [year, month, day] = value.split("-").map(Number);
+  if (typeof value === "string" && value.length === 10 && value[4] === "-" && value[7] === "-") {
+    const parts = value.split("-");
+    if (parts[0].length !== 4 || parts[1].length !== 2 || parts[2].length !== 2) {
+      return new Date(Number.NaN);
+    }
+    const [year, month, day] = parts.map(Number);
+    if (![year, month, day].every(Number.isFinite)) return new Date(Number.NaN);
     const date = new Date(year, month - 1, day);
     if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
       return new Date(Number.NaN);
