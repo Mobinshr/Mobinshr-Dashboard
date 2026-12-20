@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a30">
-  <meta name="description" content="داشبورد مرکزی مدیریت و پایش پروژه‌های Mobinshr در GitHub">
+  <meta name="description" content="مرکز کنترل، انتشار، پایش و آزمون پروژه‌های Mobinshr">
   <title>مرکز کنترل پروژه‌ها | Mobinshr</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
@@ -12,16 +12,18 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <main class="shell">
     <header class="topbar">
-      <a class="brand" href="https://github.com/Mobinshr" target="_blank" rel="noreferrer" aria-label="پروفایل گیت‌هاب Mobinshr">
+      <a class="brand" href="https://github.com/Mobinshr" target="_blank" rel="noreferrer" aria-label="پروفایل GitHub Mobinshr">
         <span class="brand-mark">M</span>
         <span class="brand-copy"><strong>MOBINSHR</strong><small>PROJECT CONTROL CENTER</small></span>
       </a>
+      <nav class="main-nav" aria-label="ناوبری داشبورد">
+        <a href="#projects">پروژه‌ها</a><a href="#releases">دانلودها</a><a href="#analytics">تحلیل</a><a href="#qa">آزمون دستگاه</a>
+      </nav>
       <div class="top-actions">
-        <span class="live-indicator"><i></i> اتصال به GitHub</span>
+        <span class="live-indicator"><i></i> GitHub</span>
         <button class="icon-button" id="themeToggle" type="button" aria-label="تغییر پوسته" title="تغییر پوسته">◐</button>
         <button class="refresh-button" id="refreshButton" type="button"><span class="refresh-symbol">↻</span><span>به‌روزرسانی</span></button>
       </div>
@@ -31,12 +33,11 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="eyebrow-line"></span> نمای کلی اکوسیستم</div>
         <h1>مرکز کنترل <span>پروژه‌ها</span></h1>
-        <p>وضعیت توسعه، کنترل کیفیت، ساخت خروجی‌ها و انتشار تمام پروژه‌ها در یک نگاه.</p>
+        <p>انتشار، وضعیت ساخت، تاریخچهٔ توسعه و آزمون تمام برنامه‌ها در یک نگاه.</p>
         <div class="hero-meta">
           <span class="status-dot"></span>
-          <span id="connectionText">در انتظار دریافت آخرین اطلاعات از GitHub...</span>
-          <span class="meta-separator">•</span>
-          <span id="lastUpdated">هنوز بررسی نشده</span>
+          <span id="connectionText">در انتظار دریافت snapshot از GitHub Actions...</span>
+          <span class="meta-separator">•</span><span id="lastUpdated">هنوز بررسی نشده</span>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -47,25 +48,25 @@
     </section>
 
     <section class="stats-grid" aria-label="خلاصه وضعیت">
-      <article class="stat-card">
-        <div class="stat-icon icon-projects">▦</div><div><span class="stat-label">کل پروژه‌ها</span><strong id="totalProjects">۹</strong><small>مخزن فعال</small></div>
-      </article>
-      <article class="stat-card">
-        <div class="stat-icon icon-quality">✓</div><div><span class="stat-label">کنترل کیفیت موفق</span><strong id="qualityCount">—</strong><small>آخرین Quality Gate</small></div>
-      </article>
-      <article class="stat-card">
-        <div class="stat-icon icon-build">⚙</div><div><span class="stat-label">ساخت موفق خروجی</span><strong id="buildCount">—</strong><small>آخرین فرایند ساخت و انتشار</small></div>
-      </article>
-      <article class="stat-card">
-        <div class="stat-icon icon-release">↗</div><div><span class="stat-label">انتشارهای پایدار</span><strong id="releaseCount">—</strong><small>نسخه منتشرشده</small></div>
-      </article>
+      <article class="stat-card"><div class="stat-icon icon-projects">▦</div><div><span class="stat-label">کل پروژه‌ها</span><strong id="totalProjects">۹</strong><small>مخزن فعال</small></div></article>
+      <article class="stat-card"><div class="stat-icon icon-quality">✓</div><div><span class="stat-label">Quality Gate موفق</span><strong id="qualityCount">—</strong><small>بر اساس آخرین کامیت</small></div></article>
+      <article class="stat-card"><div class="stat-icon icon-build">⚙</div><div><span class="stat-label">ساخت موفق</span><strong id="buildCount">—</strong><small>آخرین فرایند ساخت</small></div></article>
+      <article class="stat-card"><div class="stat-icon icon-release">↗</div><div><span class="stat-label">نسخه‌های پایدار</span><strong id="releaseCount">—</strong><small>انتشارهای ثبت‌شده</small></div></article>
     </section>
 
-    <section class="projects-section">
-      <div class="section-heading">
-        <div><div class="eyebrow"><span class="eyebrow-line"></span> پایش مخازن</div><h2>پروژه‌های من</h2></div>
-        <span class="section-count" id="projectCount">۹ پروژه</span>
+    <section class="section-block" id="monitoring">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> سلامت و پایش</div><h2>وضعیت سیستم</h2></div><span class="section-count" id="snapshotAge">در انتظار داده</span></div>
+      <div class="monitor-grid" id="monitorGrid">
+        <article class="monitor-card"><span>پروژه‌های سالم</span><strong>—</strong><small>از ۹ پروژه</small></article>
+        <article class="monitor-card"><span>ساخت‌های ناموفق</span><strong>—</strong><small>در تاریخچهٔ موجود</small></article>
+        <article class="monitor-card"><span>Issueهای باز</span><strong>—</strong><small>مجموع مخازن</small></article>
+        <article class="monitor-card"><span>Commitهای اخیر</span><strong>—</strong><small>۳۰ مورد آخر هر مخزن</small></article>
       </div>
+      <div class="monitor-foot" id="monitorFoot">وضعیت به‌روزرسانی مخازن در این قسمت نمایش داده می‌شود.</div>
+    </section>
+
+    <section class="section-block" id="projects">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> پایش مخازن</div><h2>پروژه‌های من</h2></div><span class="section-count" id="projectCount">۹ پروژه</span></div>
       <div class="toolbar">
         <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی پروژه..." autocomplete="off"></label>
         <div class="filter-tabs" role="group" aria-label="فیلتر پروژه‌ها">
@@ -78,13 +79,55 @@
       <div class="empty-state" id="emptyState" hidden>پروژه‌ای با این جست‌وجو پیدا نشد.</div>
     </section>
 
+    <section class="section-block" id="releases">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> مرکز انتشار</div><h2>دانلود نسخه‌ها</h2></div><a class="section-link" href="https://github.com/Mobinshr" target="_blank" rel="noreferrer">همهٔ مخازن ↗</a></div>
+      <p class="section-description">آخرین Releaseهای پایدار و آزمایشی، همراه با فایل‌های واقعی منتشرشده در GitHub.</p>
+      <div class="release-grid" id="releaseGrid"><div class="empty-state">در حال دریافت اطلاعات انتشار...</div></div>
+    </section>
+
+    <section class="section-block" id="analytics">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> روند توسعه</div><h2>تاریخچه و تحلیل</h2></div><span class="section-count">دادهٔ واقعی GitHub</span></div>
+      <div class="analytics-grid">
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>نتیجهٔ اجرای Build</h3><p>۳۰ اجرای اخیر جمع‌آوری‌شده از مخازن</p></div><span class="chart-key"><i class="key-success"></i> موفق <i class="key-fail"></i> ناموفق</span></div><div id="buildChart" class="chart-area"><div class="empty-state">دادهٔ تاریخی در انتظار است.</div></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>فعالیت Commit</h3><p>تعداد تغییرات ثبت‌شده در ۱۴ روز اخیر</p></div></div><div id="commitChart" class="chart-area"><div class="empty-state">دادهٔ تاریخی در انتظار است.</div></div></article>
+      </div>
+      <div class="activity-summary" id="activitySummary"></div>
+    </section>
+
+    <section class="section-block" id="qa">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> کنترل کیفیت واقعی</div><h2>آزمون دستگاه‌ها</h2></div><span class="section-count" id="qaOverall">۰ آزمون ثبت‌شده</span></div>
+      <div class="qa-layout">
+        <article class="panel qa-panel">
+          <div class="qa-toolbar">
+            <label class="field"><span>پروژه</span><select id="qaProjectSelect"></select></label>
+            <label class="field"><span>دستگاه / سیستم</span><input id="qaDeviceInput" type="text" placeholder="مثلاً Huawei Y8p · Android 10"></label>
+            <label class="field"><span>نسخهٔ تست‌شده</span><input id="qaVersionInput" type="text" placeholder="مثلاً 4.2.0"></label>
+          </div>
+          <div class="qa-progress"><div><strong id="qaProgressText">۰ از ۰ آزمون موفق</strong><span id="qaProgressPercent">۰٪</span></div><div class="progress-track"><i id="qaProgressBar"></i></div></div>
+          <div id="qaList" class="qa-list"></div>
+          <div class="qa-actions"><button class="secondary-button" id="exportQaButton" type="button">خروجی JSON</button><button class="secondary-button" id="importQaButton" type="button">ورود JSON</button><input id="importQaInput" type="file" accept="application/json,.json" hidden></div>
+          <p class="local-note">نتایج آزمون در حافظهٔ همین مرورگر ذخیره می‌شوند و خودکار به GitHub منتقل نمی‌شوند. برای پشتیبان‌گیری یا انتقال بین دستگاه‌ها از خروجی و ورود JSON استفاده کن.</p>
+        </article>
+        <aside class="panel qa-info"><div class="qa-info-icon">✓</div><h3>CI با آزمون واقعی فرق دارد</h3><p>سبز بودن GitHub Actions فقط موفقیت تست و ساخت خودکار را نشان می‌دهد. این قسمت برای ثبت نتیجهٔ نصب و کارکرد واقعی روی گوشی، ویندوز و دستگاه‌های دیگر است.</p><div class="qa-legend"><span><i class="legend-pass"></i> قبول</span><span><i class="legend-fail"></i> رد</span><span><i class="legend-block"></i> مسدود</span><span><i class="legend-pending"></i> در انتظار</span></div></aside>
+      </div>
+    </section>
+
     <footer class="footer">
       <div class="footer-brand"><span class="footer-mark">M</span><span><strong>Mobinshr</strong><small>Project Control Center</small></span></div>
-      <p>ساخته‌شده برای پایش متمرکز پروژه‌ها</p>
-      <a href="https://github.com/Mobinshr/Mobinshr-Dashboard" target="_blank" rel="noreferrer">مخزن داشبورد ↗</a>
+      <p>مرکز مدیریت و پایش پروژه‌ها</p><a href="https://github.com/Mobinshr/Mobinshr-Dashboard" target="_blank" rel="noreferrer">مخزن داشبورد ↗</a>
     </footer>
-    <p class="api-note">داده‌ها توسط GitHub Actions جمع‌آوری و پس از تطبیق با SHA شاخهٔ اصلی به‌صورت snapshot منتشر می‌شوند. دکمهٔ «به‌روزرسانی» آخرین snapshot را دوباره بارگیری می‌کند؛ مرورگر مستقیماً به API مخازن درخواست نمی‌فرستد.</p>
+    <p class="api-note">اطلاعات پروژه‌ها از GitHub Actions جمع‌آوری می‌شود. نتایج آزمون دستگاه واقعی فقط در مرورگر ذخیره می‌شوند. موفقیت CI به‌معنای تأیید عملکرد روی دستگاه فیزیکی نیست.</p>
   </main>
-  <noscript><div class="noscript">برای نمایش داشبورد، JavaScript مرورگر را فعال کنید.</div></noscript>
+
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <header class="detail-header"><div><div class="eyebrow"><span class="eyebrow-line"></span> پروندهٔ پروژه</div><h2 id="detailTitle">جزئیات پروژه</h2><p id="detailSubtitle"></p></div><button class="icon-button" id="closeDetailButton" type="button" aria-label="بستن">×</button></header>
+      <nav class="detail-tabs" id="detailTabs" aria-label="بخش‌های جزئیات">
+        <button type="button" data-detail-tab="overview" class="active">نمای کلی</button><button type="button" data-detail-tab="releases">نسخه‌ها</button><button type="button" data-detail-tab="builds">Buildها</button><button type="button" data-detail-tab="commits">Commitها</button><button type="button" data-detail-tab="issues">Issueها</button><button type="button" data-detail-tab="qa">آزمون واقعی</button>
+      </nav>
+      <div class="detail-content" id="detailContent"></div>
+    </section>
+  </div>
+  <noscript><div class="noscript">برای استفاده از داشبورد، JavaScript مرورگر را فعال کنید.</div></noscript>
 </body>
 </html>

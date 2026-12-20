@@ -31,28 +31,29 @@ async function githubJson(url) {
     },
     signal: AbortSignal.timeout(30000)
   });
-
   if (!response.ok) {
     const body = await response.text();
-    const detail = body.slice(0, 300).replace(/\s+/g, " ");
-    throw new Error(`GitHub API ${response.status} for ${url}: ${detail}`);
+    throw new Error(`GitHub API ${response.status} for ${url}: ${body.slice(0, 300).replace(/\\s+/g, " ")}`);
   }
   return response.json();
 }
 
 async function collectProject(project) {
   const base = `${API}/repos/${OWNER}/${project.repo}`;
-  const [commit, runsResult, releases] = await Promise.all([
+  const [commit, runResult, releases, commits, issues] = await Promise.all([
     githubJson(`${base}/commits/main`),
     githubJson(`${base}/actions/runs?branch=main&per_page=30`),
-    githubJson(`${base}/releases?per_page=10`)
+    githubJson(`${base}/releases?per_page=10`),
+    githubJson(`${base}/commits?per_page=30`),
+    githubJson(`${base}/issues?state=open&per_page=10`)
   ]);
-
   return buildProjectSnapshot({
     ...project,
     commit,
-    runs: runsResult.workflow_runs || [],
-    releases
+    runs: runResult.workflow_runs || [],
+    releases,
+    commits,
+    issues
   });
 }
 
@@ -72,17 +73,15 @@ async function mapWithConcurrency(items, limit, mapper) {
 
 async function main() {
   if (!TOKEN) throw new Error("GITHUB_TOKEN is required to collect project status safely.");
-
-  const projects = await mapWithConcurrency(PROJECTS, 4, collectProject);
+  const projects = await mapWithConcurrency(PROJECTS, 3, collectProject);
   const fullyVerified = projects.filter(project => project.source === "live").length;
   const unavailable = projects.filter(project => project.source === "snapshot");
   if (unavailable.length > 0) {
-    const missing = unavailable.map(project => project.repo);
-    throw new Error(`Refusing to publish projects without any usable CI or release data: ${missing.join(", ")}`);
+    throw new Error(`Refusing to publish projects without any usable CI or release data: ${unavailable.map(p => p.repo).join(", ")}`);
   }
 
   const snapshot = {
-    schema_version: 1,
+    schema_version: 2,
     generated_at: new Date().toISOString(),
     owner: OWNER,
     projects
@@ -94,9 +93,9 @@ async function main() {
     mode: 0o644
   });
   fs.renameSync(temporary, OUTPUT);
-  console.log(`Collected an inventory snapshot for ${projects.length} projects; ${fullyVerified} are fully verified against the current main SHA.`);
+  console.log(`Collected detailed status, release, build, commit and issue history for ${projects.length} projects; ${fullyVerified} fully verified against the current main SHA.`);
   for (const project of projects) {
-    console.log(`- ${project.repo}: quality=${project.quality}, build=${project.build}, version=${project.version}, sha=${project.currentSha.slice(0, 12)}`);
+    console.log(`- ${project.repo}: quality=${project.quality}, build=${project.build}, version=${project.version}, runs=${project.runHistory.length}, commits=${project.commitHistory.length}, issues=${project.openIssuesCount}`);
   }
 }
 
