@@ -227,23 +227,38 @@ function renderMonitoring() {
     ["Issueهای باز فهرست‌شده",numberFa(issueCount),"حداکثر ۱۰ مورد اخیر هر مخزن","warn"],
     ["Commitهای اخیر",numberFa(commitCount),"تا ۳۰ مورد اخیر هر مخزن","info"]
   ].map(([title,value,sub,tone])=>`<article class="monitor-card ${tone}"><span>${title}</span><strong>${value}</strong><small>${sub}</small></article>`).join("");
-  $("snapshotAge").textContent = ageHours < 1 ? "تازه" : ageHours < 2 ? "کمتر از ۲ ساعت" : `${numberFa(Math.floor(ageHours/24))} روز از آخرین snapshot`;
+  $("snapshotAge").textContent = ageHours < 1 ? "تازه" : ageHours < 2 ? "کمتر از ۲ ساعت" : `${numberFa(Math.max(1,Math.floor(ageHours/24)))} روز از آخرین snapshot`;
+  $("snapshotAge").classList.toggle("stale",ageHours>2);
   $("monitorFoot").textContent = `آخرین snapshot: ${updated}. دادهٔ CI فقط برای اجرای ثبت‌شده روی SHA فعلی در وضعیت سلامت استفاده می‌شود؛ تاریخچه برای تحلیل روند است.`;
 }
 function assetLink(asset) {
   if (!asset.downloadUrl) return "";
   return `<a class="download-link" href="${escapeHtml(asset.downloadUrl)}" target="_blank" rel="noreferrer" download>دانلود <span>↓</span></a>`;
 }
+function releaseCompareLink(p,release) {
+  if (release.prerelease) return "";
+  const stable=(p.releases||[]).filter(item=>!item.prerelease);
+  const index=stable.findIndex(item=>item.tag===release.tag);
+  const previous=stable[index+1];
+  if(!previous||!previous.tag||!release.tag)return "";
+  const href=`https://github.com/${OWNER}/${p.repo}/compare/${encodeURIComponent(previous.tag)}...${encodeURIComponent(release.tag)}`;
+  return `<a class="compare-link" href="${href}" target="_blank" rel="noreferrer">مقایسه با ${escapeHtml(previous.version)} ↗</a>`;
+}
+function changelogHtml(release) {
+  if(!release.body)return "";
+  return `<details class="changelog"><summary>مشاهدهٔ تغییرات نسخه</summary><pre>${escapeHtml(release.body)}</pre></details>`;
+}
 function renderReleases() {
-  const all = projects.flatMap(p => (p.releases||[]).map(release=>({project:p,release})))
+  const all=projects.flatMap(p=>(p.releases||[]).map(release=>({project:p,release})))
     .sort((a,b)=>new Date(b.release.date||0)-new Date(a.release.date||0)).slice(0,18);
-  $("releaseGrid").innerHTML = all.map(({project:p,release:r}) => `
+  $("releaseGrid").innerHTML=all.map(({project:p,release:r})=>`
     <article class="release-card">
-      <div class="release-top"><div><span class="release-project">${escapeHtml(p.name)} · ${escapeHtml(p.platforms || p.repo)}</span><h3>${escapeHtml(r.name)}</h3></div><span class="release-version ${r.prerelease?"beta":""}">${r.prerelease?"Preview":"Stable"} · ${escapeHtml(r.version)}</span></div>
+      <div class="release-top"><div><span class="release-project">${escapeHtml(p.name)} · ${escapeHtml(p.platforms||p.repo)}</span><h3>${escapeHtml(r.name)}</h3></div><span class="release-version ${r.prerelease?"beta":""}">${r.prerelease?"Preview":"Stable"} · ${escapeHtml(r.version)}</span></div>
       <div class="release-date">${dateText(r.date)} · ${numberFa(r.assets.length)} فایل</div>
-      <div class="asset-list">${r.assets.length ? r.assets.map(asset=>`<div class="asset-row"><div><strong>${escapeHtml(asset.name)}</strong><small>${formatBytes(asset.size)} · ${numberFa(asset.downloads)} دانلود</small></div>${assetLink(asset)}</div>`).join("") : '<p class="muted">این Release فایل پیوست ندارد.</p>'}</div>
-      <a class="release-source" href="${escapeHtml(r.url || p.releaseUrl)}" target="_blank" rel="noreferrer">جزئیات Release در GitHub ↗</a>
-    </article>`).join("") || '<div class="empty-state">هنوز Releaseای برای نمایش وجود ندارد.</div>';
+      <div class="asset-list">${r.assets.length?r.assets.map(asset=>`<div class="asset-row"><div><strong>${escapeHtml(asset.name)}</strong><small>${formatBytes(asset.size)} · ${numberFa(asset.downloads)} دانلود</small></div>${assetLink(asset)}</div>`).join(""):'<p class="muted">این Release فایل پیوست ندارد.</p>'}</div>
+      <div class="release-extra">${releaseCompareLink(p,r)}${changelogHtml(r)}</div>
+      <a class="release-source" href="${escapeHtml(r.url||p.releaseUrl)}" target="_blank" rel="noreferrer">جزئیات Release در GitHub ↗</a>
+    </article>`).join("")||'<div class="empty-state">هنوز Releaseای برای نمایش وجود ندارد.</div>';
 }
 function chartDays(days) {
   const out=[];
@@ -283,7 +298,7 @@ function renderDetailOverview(p) {
   <p class="local-note">آخرین snapshot: ${dateText(snapshotGeneratedAt)}. دادهٔ نمودار و لیست‌ها بر اساس تاریخچهٔ محدود دریافت‌شده از GitHub است.</p>`;
 }
 function renderDetailReleases(p) {
-  return (p.releases||[]).map(r=>`<article class="detail-list-item"><div class="list-item-top"><strong>${escapeHtml(r.name)}</strong><span class="release-version ${r.prerelease?"beta":""}">${r.prerelease?"Preview":"Stable"} · ${escapeHtml(r.version)}</span></div><small>${dateText(r.date)} · ${numberFa(r.assets.length)} فایل</small><div class="asset-list">${r.assets.map(a=>`<div class="asset-row"><div><strong>${escapeHtml(a.name)}</strong><small>${formatBytes(a.size)} · ${numberFa(a.downloads)} دانلود</small></div>${assetLink(a)}</div>`).join("")}</div><a href="${escapeHtml(r.url)}" target="_blank" rel="noreferrer">مشاهده در GitHub ↗</a></article>`).join("")||'<p class="muted">Releaseای ثبت نشده است.</p>';
+  return (p.releases||[]).map(r=>`<article class="detail-list-item"><div class="list-item-top"><strong>${escapeHtml(r.name)}</strong><span class="release-version ${r.prerelease?"beta":""}">${r.prerelease?"Preview":"Stable"} · ${escapeHtml(r.version)}</span></div><small>${dateText(r.date)} · ${numberFa(r.assets.length)} فایل</small><div class="asset-list">${r.assets.map(a=>`<div class="asset-row"><div><strong>${escapeHtml(a.name)}</strong><small>${formatBytes(a.size)} · ${numberFa(a.downloads)} دانلود</small></div>${assetLink(a)}</div>`).join("")}</div><div class="release-extra">${releaseCompareLink(p,r)}${changelogHtml(r)}</div><a href="${escapeHtml(r.url)}" target="_blank" rel="noreferrer">مشاهده در GitHub ↗</a></article>`).join("")||'<p class="muted">Releaseای ثبت نشده است.</p>';
 }
 function renderDetailBuilds(p) {
   return (p.runHistory||[]).map(run=>`<a class="detail-list-item run-item" href="${escapeHtml(run.url)}" target="_blank" rel="noreferrer"><div class="list-item-top"><strong>${escapeHtml(run.name)}</strong><span class="check-status ${run.state}">${statusLabel(run.state)}</span></div><small>${dateText(run.date)} · ${escapeHtml(run.event||"")} · ${escapeHtml(String(run.sha||"").slice(0,7))}</small></a>`).join("")||'<p class="muted">تاریخچهٔ اجرای Actions در دسترس نیست.</p>';
