@@ -203,7 +203,12 @@ async function main() {
     const download = await downloadPromise;
     assert.match(download.suggestedFilename(), /^mobinshr-device-tests-.*\\.json$/, "QA history should be exportable as JSON");
 
-    const mobile = await context.newPage({ viewport: { width: 390, height: 844 } });
+    const mobileContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      timezoneId: "Europe/Zurich",
+      locale: "fa-IR"
+    });
+    const mobile = await mobileContext.newPage();
     await mobile.route("**/status.json*", route => route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -214,6 +219,7 @@ async function main() {
     const shellWidth = await mobile.locator(".shell").evaluate(element => element.getBoundingClientRect().width);
     assert.ok(shellWidth <= 390, "dashboard shell should fit a 390px mobile viewport");
     assert.equal(await mobile.locator("#projectGrid .project-card").count(), 9, "mobile viewport should render all project cards");
+    await mobileContext.close();
 
     assert.deepEqual(pageErrors, [], "browser should not emit uncaught page errors: " + pageErrors.join("; "));
     console.log("Browser smoke passed: projects, releases, details, filters, local-date analytics, QA history, JSON export, and mobile layout.");
