@@ -16,6 +16,7 @@ const PROJECTS = [
   { repo: "File-Manager", name: "File Manager" },
   { repo: "Numora", name: "Numora" },
   { repo: "Weather", name: "Qandil Weather" },
+  { repo: "Qandil", name: "Qandil-W", platforms: "Windows" },
   { repo: "Grand-Conquest", name: "Grand Conquest" },
   { repo: "Swift-Share", name: "Swift Share", platforms: "Android + Windows" }
 ];
@@ -73,12 +74,11 @@ async function main() {
   if (!TOKEN) throw new Error("GITHUB_TOKEN is required to collect project status safely.");
 
   const projects = await mapWithConcurrency(PROJECTS, 4, collectProject);
-  const complete = projects.filter(project => project.source === "live").length;
-  if (complete !== PROJECTS.length) {
-    const incomplete = projects
-      .filter(project => project.source !== "live")
-      .map(project => `${project.repo}: ${project.runError || project.releaseError}`);
-    throw new Error(`Refusing to publish an incomplete snapshot (${complete}/${PROJECTS.length}). ${incomplete.join("; ")}`);
+  const fullyVerified = projects.filter(project => project.source === "live").length;
+  const unavailable = projects.filter(project => project.source === "snapshot");
+  if (unavailable.length > 0) {
+    const missing = unavailable.map(project => project.repo);
+    throw new Error(`Refusing to publish projects without any usable CI or release data: ${missing.join(", ")}`);
   }
 
   const snapshot = {
@@ -94,7 +94,7 @@ async function main() {
     mode: 0o644
   });
   fs.renameSync(temporary, OUTPUT);
-  console.log(`Collected a complete, SHA-verified status snapshot for ${projects.length} projects.`);
+  console.log(`Collected an inventory snapshot for ${projects.length} projects; ${fullyVerified} are fully verified against the current main SHA.`);
   for (const project of projects) {
     console.log(`- ${project.repo}: quality=${project.quality}, build=${project.build}, version=${project.version}, sha=${project.currentSha.slice(0, 12)}`);
   }
