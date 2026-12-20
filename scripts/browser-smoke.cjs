@@ -109,6 +109,11 @@ async function main() {
   const server = http.createServer((request, response) => {
     try {
       const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
+      if (pathname === "/status.json") {
+        response.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        response.end(JSON.stringify(snapshot));
+        return;
+      }
       const relative = pathname === "/" ? "index.html" : (pathname.startsWith("/") ? pathname.slice(1) : pathname);
       const filePath = path.resolve(ROOT, relative);
       if (!filePath.startsWith(ROOT + path.sep)) {
@@ -146,12 +151,6 @@ async function main() {
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
-    await page.route("**/status.json*", route => route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify(snapshot)
-    }));
-
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await page.locator("#projectGrid .project-card").first().waitFor();
     assert.equal(await page.locator("#projectGrid .project-card").count(), 9, "all nine projects should render");
@@ -209,11 +208,6 @@ async function main() {
       locale: "fa-IR"
     });
     const mobile = await mobileContext.newPage();
-    await mobile.route("**/status.json*", route => route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify(snapshot)
-    }));
     await mobile.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await mobile.locator("#projectGrid .project-card").first().waitFor();
     const shellWidth = await mobile.locator(".shell").evaluate(element => element.getBoundingClientRect().width);
