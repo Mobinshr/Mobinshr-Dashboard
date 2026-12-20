@@ -223,7 +223,7 @@ function renderMonitoring() {
   const ageHours = snapshotGeneratedAt ? (Date.now()-new Date(snapshotGeneratedAt).getTime())/3600000 : Infinity;
   $("monitorGrid").innerHTML = [
     ["پروژه‌های سالم",numberFa(healthy),`از ${numberFa(projects.length)} پروژه`,"good"],
-    ["ساخت‌های ناموفق",numberFa(failures),"در تاریخچهٔ ذخیره‌شده","bad"],
+    ["اجرای ناموفق Actions",numberFa(failures),"در تاریخچهٔ ذخیره‌شده","bad"],
     ["Issueهای باز فهرست‌شده",numberFa(issueCount),"حداکثر ۱۰ مورد اخیر هر مخزن","warn"],
     ["Commitهای اخیر",numberFa(commitCount),"تا ۳۰ مورد اخیر هر مخزن","info"]
   ].map(([title,value,sub,tone])=>`<article class="monitor-card ${tone}"><span>${title}</span><strong>${value}</strong><small>${sub}</small></article>`).join("");
