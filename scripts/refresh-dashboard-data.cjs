@@ -88,7 +88,7 @@ async function main() {
   };
 
   const temporary = `${OUTPUT}.tmp`;
-  fs.writeFileSync(temporary, `${JSON.stringify(snapshot, null, 2)}\\n`, {
+  fs.writeFileSync(temporary, `${JSON.stringify(snapshot, null, 2)}\n`, {
     encoding: "utf8",
     mode: 0o644
   });
