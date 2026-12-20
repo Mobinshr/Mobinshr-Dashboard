@@ -5,8 +5,8 @@ const INITIAL_PROJECTS = [
   { repo:"Scanner", name:"Scanner", icon:"▦", version:"—", accent:"#72d8c0", quality:"unknown", build:"unknown" },
   { repo:"File-Manager", name:"File Manager", icon:"▤", version:"—", accent:"#e4b66b", quality:"unknown", build:"unknown" },
   { repo:"Numora", name:"Numora", icon:"∑", version:"—", accent:"#91a3ff", quality:"unknown", build:"unknown" },
-  { repo:"Weather", name:"Qandil Weather", icon:"☁", version:"—", accent:"#6ebbe8", quality:"unknown", build:"unknown" },
-  { repo:"Qandil", name:"Qandil-W", icon:"▧", version:"—", accent:"#a49af2", quality:"unknown", build:"unknown", platforms:"Windows", buildLabel:"ساخت و نصب ویندوز" },
+  { repo:"Weather", name:"آب و هوا", icon:"☁", version:"—", accent:"#6ebbe8", quality:"unknown", build:"unknown" },
+  { repo:"Qandil", name:"قندیل", icon:"▧", version:"—", accent:"#a49af2", quality:"unknown", build:"unknown", platforms:"Windows", buildLabel:"ساخت و نصب ویندوز" },
   { repo:"Grand-Conquest", name:"Grand Conquest", icon:"♜", version:"—", accent:"#e18c9a", quality:"unknown", build:"unknown" },
   { repo:"Swift-Share", name:"Swift Share", icon:"⇄", version:"—", accent:"#77c8dc", quality:"unknown", build:"unknown", platforms:"Android + Windows", buildLabel:"ساخت اندروید و ویندوز" }
 ];
