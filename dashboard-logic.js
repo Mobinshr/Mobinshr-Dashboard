@@ -161,6 +161,18 @@ function buildProjectSnapshot({
   };
 }
 
+function parseLocalDate(value) {
+  if (typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      return new Date(Number.NaN);
+    }
+    return date;
+  }
+  return value instanceof Date ? new Date(value.getTime()) : new Date(value);
+}
+
 function localDateKey(value) {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
@@ -210,7 +222,7 @@ function appendQaHistory(record, entry, defaults = {}, limit = 50) {
 
 const DashboardLogic = {
   classifyWorkflowRuns, statusOf, versionFromRelease, mapRelease, mapRun,
-  mapCommit, mapIssue, buildProjectSnapshot, localDateKey, buildChartDays,
+  mapCommit, mapIssue, buildProjectSnapshot, parseLocalDate, localDateKey, buildChartDays,
   qaHistoryEntries, appendQaHistory
 };
 
