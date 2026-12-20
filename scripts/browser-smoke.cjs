@@ -107,6 +107,7 @@ function contentType(filePath) {
 
 async function main() {
   const server = http.createServer((request, response) => {
+    console.log("HTTP GET " + request.url);
     try {
       const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
       if (pathname === "/status.json") {
@@ -150,7 +151,10 @@ async function main() {
     });
     const page = await context.newPage();
     const pageErrors = [];
-    page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("pageerror", error => {
+      pageErrors.push(error.message);
+      console.log("PAGE ERROR: " + error.message);
+    });
     page.on("console", message => console.log("BROWSER " + message.type() + ": " + message.text()));
     page.on("requestfailed", request => console.log("REQUEST FAILED " + request.url() + ": " + (request.failure()?.errorText || "unknown")));
     page.on("response", response => {
@@ -172,7 +176,11 @@ async function main() {
         dashboardLogic: typeof window.DashboardLogic,
         connection: document.querySelector("#connectionText")?.textContent || "missing",
         projectCards: document.querySelectorAll("#projectGrid .project-card").length,
-        scripts: Array.from(document.scripts).map(script => script.src)
+        scripts: Array.from(document.scripts).map(script => script.src),
+        pageErrors: window.__dashboardTestErrors || [],
+        dashboardLogicMethods: Object.keys(window.DashboardLogic || {}),
+        refreshFunction: typeof window.refreshAll,
+        renderFunction: typeof window.renderAll
       }));
       console.error("DASHBOARD DIAGNOSTIC " + JSON.stringify(diagnostic));
       throw error;
