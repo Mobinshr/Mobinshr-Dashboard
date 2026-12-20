@@ -7,8 +7,8 @@
 - Scanner
 - File Manager
 - Numora
-- Qandil Weather
-- Qandil-W (Windows)
+- قندیل (Android — مخزن Weather)
+- قندیل (Windows — مخزن Qandil)
 - Grand Conquest
 - Swift Share (Android و Windows)
 
@@ -51,4 +51,4 @@ GitHub Actions هر 30 دقیقه یک snapshot مرکزی از نه مخزن ت
 - [وضعیت گزارش‌گیری خطا و عملکرد](docs/MONITORING_SETUP.md)
 - [ماتریس آزمون دستگاه واقعی برای نه پروژه](docs/DEVICE_TEST_MATRIX.md)
 
-یکپارچه‌سازی Sentry از هفت پروژه حذف شده است؛ بنابراین هیچ Secret با نام SENTRY_DSN موردنیاز نیست و گزارش فنی به سرویس ابری ارسال نمی‌شود. گزارش خطای قندیل همچنان به‌صورت محلی روی گوشی ذخیره می‌شود.
+یکپارچه‌سازی Sentry از هفت پروژه حذف شده است؛ بنابراین هیچ Secret با نام SENTRY_DSN موردنیاز نیست و گزارش فنی به سرویس ابری ارسال نمی‌شود. گزارش خطای نسخهٔ اندروید قندیل همچنان به‌صورت محلی روی گوشی ذخیره می‌شود.
