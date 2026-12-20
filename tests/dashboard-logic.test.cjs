@@ -246,8 +246,11 @@ test("chart dates use local calendar days instead of UTC date slicing", () => {
   const previousTz = process.env.TZ;
   process.env.TZ = "Europe/Zurich";
   try {
-    const { localDateKey, buildChartDays } = require("../dashboard-logic.js");
+    const { parseLocalDate, localDateKey, buildChartDays } = require("../dashboard-logic.js");
     assert.equal(localDateKey("2026-12-20T23:30:00.000Z"), "2026-12-21");
+    assert.equal(parseLocalDate("2026-12-21").getDate(), 21);
+    assert.equal(parseLocalDate("2026-12-21").getMonth(), 11);
+    assert.ok(Number.isNaN(parseLocalDate("2026-02-30").getTime()));
     assert.deepEqual(
       buildChartDays(3, new Date(2026, 11, 21, 0, 15, 0)),
       ["2026-12-19", "2026-12-20", "2026-12-21"]
