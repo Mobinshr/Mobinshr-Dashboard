@@ -109,7 +109,7 @@ async function main() {
   const server = http.createServer((request, response) => {
     try {
       const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
-      const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+      const relative = pathname === "/" ? "index.html" : (pathname.startsWith("/") ? pathname.slice(1) : pathname);
       const filePath = path.resolve(ROOT, relative);
       if (!filePath.startsWith(ROOT + path.sep)) {
         response.writeHead(403).end("Forbidden");
@@ -160,7 +160,7 @@ async function main() {
     assert.match(await page.locator("#connectionText").textContent(), /9 از 9/, "snapshot status should report all projects");
 
     const refreshWorkflow = page.locator(".refresh-workflow-link");
-    assert.match(await refreshWorkflow.getAttribute("href"), /actions\\/workflows\\/deploy\\.yml$/, "manual run link should open the deploy workflow");
+    assert.ok((await refreshWorkflow.getAttribute("href")).endsWith("/actions/workflows/deploy.yml"), "manual run link should open the deploy workflow");
     assert.equal(await page.locator("#refreshButton").count(), 1, "snapshot reload control should remain available");
 
     await page.locator('[data-open-project="Weather"]').click();
@@ -201,7 +201,7 @@ async function main() {
     const downloadPromise = page.waitForEvent("download");
     await page.locator("#exportQaButton").click();
     const download = await downloadPromise;
-    assert.match(download.suggestedFilename(), /^mobinshr-device-tests-.*\\.json$/, "QA history should be exportable as JSON");
+    assert.ok(download.suggestedFilename().startsWith("mobinshr-device-tests-") && download.suggestedFilename().endsWith(".json"), "QA history should be exportable as JSON");
 
     const mobileContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
