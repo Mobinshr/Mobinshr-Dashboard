@@ -9,6 +9,8 @@ const INITIAL_PROJECTS = [
   { repo:"Numora", name:"Numora", icon:"∑", accent:"#91a3ff" },
   { repo:"Weather", name:"قندیل", icon:"☁", accent:"#6ebbe8", platforms:"Android", buildLabel:"ساخت APK اندروید" },
   { repo:"Qandil", name:"قندیل", icon:"▧", accent:"#a49af2", platforms:"Windows", buildLabel:"ساخت و نصب ویندوز" },
+  { repo:"DROZEN", name:"DROZEN", icon:"◈", accent:"#8f9ce8", platforms:"Windows", buildLabel:"ساخت و نصب ویندوز" },
+  { repo:"Huawei-News", name:"Huawei News", icon:"✦", accent:"#df7785", platforms:"Android", buildLabel:"ساخت APK اندروید" },
   { repo:"Grand-Conquest", name:"Grand Conquest", icon:"♜", accent:"#e18c9a" },
   { repo:"Swift-Share", name:"Swift Share", icon:"⇄", accent:"#77c8dc", platforms:"Android + Windows", buildLabel:"ساخت اندروید و ویندوز" }
 ];
@@ -19,6 +21,12 @@ const QA_CASES = {
   ],
   "Qandil": [
     ["install","نصب Windows Setup و اجرای برنامه"],["window","واکنش‌گرایی در اندازه‌های مختلف پنجره"],["weather","بارگذاری هوا، کیفیت هوا و منبع داده"],["rain","نمایش مقدار و زمان بارش"],["search","تغییر شهر و جلوگیری از نمایش پاسخ قدیمی"],["update","ارتقا از نسخهٔ قبلی و نشانگر به‌روزرسانی"]
+  ],
+  "DROZEN": [
+    ["install","نصب Setup روی Windows 11 و اجرای اولیه"],["qemu","انتخاب پوشهٔ QEMU شامل qemu-system-x86_64 و qemu-img"],["iso","انتخاب ISO اندروید x86-64"],["disk","ساخت دیسک QCOW2 و حفظ آن پس از اجرای دوباره"],["safety","اطمینان از اینکه دیسک فیزیکی ویندوز به ماشین مجازی متصل نمی‌شود"],["launch","اجرای QEMU، بستن امن و بررسی بازیابی ماشین مجازی"],["adb","تنظیم مسیر اختیاری ADB و نصب یک APK آزمایشی"]
+  ],
+  "Huawei-News": [
+    ["install","نصب تازه و اجرای برنامه روی Android 10 به بالا"],["feed","دریافت خبرها از پیش‌نمایش عمومی کانال و حذف موارد تکراری"],["offline","بازکردن خبرهای ذخیره‌شده پس از قطع اینترنت"],["sync","تازه‌سازی دستی و همگام‌سازی پس‌زمینه با فاصلهٔ انتخاب‌شده"],["language","تشخیص زبان و جلوگیری از ترجمهٔ خبر غیرانگلیسی به‌عنوان انگلیسی"],["model","دانلود، استفاده و حذف مدل ترجمهٔ فارسی با Wi-Fi"],["huawei","آزمایش دانلود و اجرای مدل ترجمه روی Huawei بدون Google Play Services"],["backup","خروجی و بازیابی JSON شامل خبرها، علاقه‌مندی‌ها و تنظیمات"],["update","به‌روزرسانی داخلی و حفظ امضای نسخه"]
   ],
   "Swift-Share": [
     ["pair","اتصال Android و Windows از طریق هات‌اسپات"],["chat-a","ارسال پیام Android به Windows"],["chat-b","ارسال پاسخ Windows به Android"],["file-a","ارسال فایل از Android به Windows"],["file-b","ارسال فایل از Windows به Android"],["cards","نمایش و بازکردن کارت فایل در گفتگو"],["reconnect","قطع Wi-Fi و اتصال مجدد"],["session","تأیید رفتار تاریخچهٔ گفتگوی نشست"]
@@ -219,6 +227,7 @@ function renderProjects() {
   $("projectGrid").innerHTML = filtered.map(renderProjectCard).join("");
   $("emptyState").hidden = filtered.length !== 0;
   $("projectCount").textContent = `${numberFa(filtered.length)} پروژه`;
+  $("heroProjectCount").textContent = numberFa(projects.length);
   $("totalProjects").textContent = numberFa(projects.length);
   $("qualityCount").textContent = numberFa(projects.filter(p => p.quality === "success").length);
   $("buildCount").textContent = numberFa(projects.filter(p => p.build === "success").length);
