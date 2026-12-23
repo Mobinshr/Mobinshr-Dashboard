@@ -17,6 +17,8 @@ const PROJECTS = [
   { repo: "Numora", name: "Numora" },
   { repo: "Weather", name: "قندیل", platforms: "Android" },
   { repo: "Qandil", name: "قندیل", platforms: "Windows" },
+  { repo: "DROZEN", name: "DROZEN", platforms: "Windows" },
+  { repo: "Huawei-News", name: "Huawei News", platforms: "Android" },
   { repo: "Grand-Conquest", name: "Grand Conquest" },
   { repo: "Swift-Share", name: "Swift Share", platforms: "Android + Windows" }
 ];
@@ -99,7 +101,11 @@ async function main() {
   }
 }
 
-main().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { PROJECTS };

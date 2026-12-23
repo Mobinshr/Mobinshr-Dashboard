@@ -8,15 +8,17 @@ const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..");
 const projects = [
-  ["HTML-Runner", "HTML Runner", null, "1.3.1"],
-  ["HTML-Editor", "HTML Editor", null, "2.0.3"],
+  ["HTML-Runner", "HTML Runner", null, "1.3.2"],
+  ["HTML-Editor", "HTML Editor", null, "2.0.5"],
   ["Scanner", "Scanner", null, "1.1.2"],
   ["File-Manager", "File Manager", null, "1.1.3"],
   ["Numora", "Numora", null, "1.1.1"],
-  ["Weather", "قندیل", "Android", "4.0.4"],
-  ["Qandil", "قندیل", "Windows", "2.0.1"],
+  ["Weather", "قندیل", "Android", "4.1.0"],
+  ["Qandil", "قندیل", "Windows", "2.0.2"],
+  ["DROZEN", "DROZEN", "Windows", "0.4.3"],
+  ["Huawei-News", "Huawei News", "Android", "0.8.0"],
   ["Grand-Conquest", "Grand Conquest", null, "1.1.4"],
-  ["Swift-Share", "Swift Share", "Android + Windows", "4.2.0"]
+  ["Swift-Share", "Swift Share", "Android + Windows", "4.2.5"]
 ];
 
 const snapshot = {
@@ -185,10 +187,14 @@ async function main() {
       console.error("DASHBOARD DIAGNOSTIC " + JSON.stringify(diagnostic));
       throw error;
     }
-    assert.equal(await page.locator("#projectGrid .project-card").count(), 9, "all nine projects should render");
+    assert.equal(await page.locator("#projectGrid .project-card").count(), 11, "all eleven projects should render");
     assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "قندیل" }).count(), 2, "Android and Windows Qandil should both be listed");
-    assert.equal(await page.locator(".release-card").count(), 9, "release cards should render for all fixture projects");
-    assert.ok((await page.locator("#connectionText").textContent()).includes("۹ از ۹"), "snapshot status should report all projects using Persian digits");
+    assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "DROZEN" }).count(), 1, "DROZEN should be listed");
+    assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "Huawei News" }).count(), 1, "Huawei News should be listed");
+    assert.equal(await page.locator("#qaProjectSelect option[value='DROZEN']").count(), 1, "DROZEN should have a device-test selector");
+    assert.equal(await page.locator("#qaProjectSelect option[value='Huawei-News']").count(), 1, "Huawei News should have a device-test selector");
+    assert.equal(await page.locator(".release-card").count(), 11, "release cards should render for all fixture projects");
+    assert.ok((await page.locator("#connectionText").textContent()).includes("۱۱ از ۱۱"), "snapshot status should report all projects using Persian digits");
 
     const refreshWorkflow = page.locator(".refresh-workflow-link");
     assert.ok((await refreshWorkflow.getAttribute("href")).endsWith("/actions/workflows/deploy.yml"), "manual run link should open the deploy workflow");
@@ -203,7 +209,7 @@ async function main() {
     assert.equal(await page.locator("#projectGrid .project-card").count(), 2, "search should retain both Qandil platform entries");
     await page.locator("#searchInput").fill("");
     await page.locator('[data-filter="healthy"]').click();
-    assert.equal(await page.locator("#projectGrid .project-card").count(), 9, "healthy filter should include all successful projects");
+    assert.equal(await page.locator("#projectGrid .project-card").count(), 11, "healthy filter should include all successful projects");
     await page.locator('[data-filter="all"]').click();
 
     const localDates = await page.evaluate(() => ({
@@ -216,7 +222,7 @@ async function main() {
     await page.locator("#qaProjectSelect").selectOption("Weather");
     await page.locator("#qaDeviceInput").fill("Huawei Y8p · Android 10");
     await page.locator("#qaDeviceInput").press("Tab");
-    await page.locator("#qaVersionInput").fill("4.0.4");
+    await page.locator("#qaVersionInput").fill("4.1.0");
     await page.locator("#qaVersionInput").press("Tab");
     await page.locator("#qaList [data-qa-state]").first().selectOption("pass");
     await page.locator("#qaList [data-qa-state]").first().selectOption("fail");
@@ -227,7 +233,7 @@ async function main() {
     assert.equal(history[0].state, "pass");
     assert.equal(history[1].state, "fail");
     assert.equal(history[0].device, "Huawei Y8p · Android 10");
-    assert.equal(history[0].version, "4.0.4");
+    assert.equal(history[0].version, "4.1.0");
 
     const downloadPromise = page.waitForEvent("download");
     await page.locator("#exportQaButton").click();
@@ -250,7 +256,7 @@ async function main() {
     await mobile.locator("#projectGrid .project-card").first().waitFor();
     const shellWidth = await mobile.locator(".shell").evaluate(element => element.getBoundingClientRect().width);
     assert.ok(shellWidth <= 390, "dashboard shell should fit a 390px mobile viewport");
-    assert.equal(await mobile.locator("#projectGrid .project-card").count(), 9, "mobile viewport should render all project cards");
+    assert.equal(await mobile.locator("#projectGrid .project-card").count(), 11, "mobile viewport should render all project cards");
     await mobileContext.close();
 
     assert.deepEqual(pageErrors, [], "browser should not emit uncaught page errors: " + pageErrors.join("; "));

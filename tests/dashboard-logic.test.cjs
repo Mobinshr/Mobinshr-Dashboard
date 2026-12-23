@@ -304,3 +304,55 @@ test("device QA history is bounded to the latest configured entries", () => {
   assert.equal(result[0].state, "fail");
   assert.equal(result[1].state, "pass");
 });
+
+
+test("dashboard project registry covers all eleven repositories without duplicates", () => {
+  const { PROJECTS } = require("../scripts/refresh-dashboard-data.cjs");
+  const repos = PROJECTS.map(project => project.repo);
+  assert.equal(PROJECTS.length, 11);
+  assert.equal(new Set(repos).size, 11);
+  for (const repo of [
+    "HTML-Runner", "HTML-Editor", "Scanner", "File-Manager", "Numora",
+    "Weather", "Qandil", "DROZEN", "Huawei-News", "Grand-Conquest", "Swift-Share"
+  ]) {
+    assert.ok(repos.includes(repo), `Missing dashboard project: ${repo}`);
+  }
+  assert.equal(PROJECTS.find(project => project.repo === "DROZEN").platforms, "Windows");
+  assert.equal(PROJECTS.find(project => project.repo === "Huawei-News").platforms, "Android");
+});
+
+test("DROZEN installer pipeline provides the current-SHA quality and build result", () => {
+  const sha = "drozen-main";
+  const run = {
+    name: "Build DROZEN Windows Installer",
+    head_sha: sha,
+    status: "completed",
+    conclusion: "success",
+    created_at: "2026-12-22T23:06:31Z"
+  };
+  const result = classifyWorkflowRuns([run], sha);
+  assert.equal(result.quality, run);
+  assert.equal(result.build, run);
+});
+
+test("Huawei News Android CI and stable publish are classified separately", () => {
+  const sha = "huawei-news-main";
+  const androidCi = {
+    name: "Android CI",
+    head_sha: sha,
+    status: "completed",
+    conclusion: "success",
+    created_at: "2026-12-23T18:04:23Z"
+  };
+  const publish = {
+    name: "Build and publish stable APK",
+    head_sha: sha,
+    status: "completed",
+    conclusion: "success",
+    created_at: "2026-12-23T18:04:24Z"
+  };
+  const result = classifyWorkflowRuns([publish, androidCi], sha);
+  assert.equal(result.quality, androidCi);
+  assert.equal(result.build, publish);
+  assert.equal(result.latest, publish);
+});
