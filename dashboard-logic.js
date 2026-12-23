@@ -5,7 +5,9 @@ function workflowName(run) {
 }
 
 function isIntegratedPipeline(run) {
-  return /build.*(?:test|verify).*release|(?:test|verify).*build.*release|build.*(?:test|verify)|(?:test|verify).*build/.test(workflowName(run));
+  const name = workflowName(run);
+  return /build.*(?:test|verify).*release|(?:test|verify).*build.*release|build.*(?:test|verify)|(?:test|verify).*build/.test(name) ||
+    /build.*windows.*installer/.test(name);
 }
 
 function isBuildWorkflow(run) {
@@ -22,7 +24,8 @@ function classifyWorkflowRuns(runs, expectedSha = null) {
     ? sorted.filter(run => run?.head_sha === expectedSha)
     : sorted;
   const integrated = current.find(isIntegratedPipeline) || null;
-  const quality = current.find(run => /quality gate/.test(workflowName(run))) || integrated;
+  const androidCi = current.find(run => /^android ci$/.test(workflowName(run))) || null;
+  const quality = current.find(run => /quality gate/.test(workflowName(run))) || integrated || androidCi;
   const build = current.find(isBuildWorkflow) || integrated;
   const checks = [quality, build].filter(Boolean).sort(
     (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
