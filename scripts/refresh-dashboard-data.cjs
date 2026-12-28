@@ -17,7 +17,7 @@ const PROJECTS = [
   { repo: "Numora", name: "Numora" },
   { repo: "Weather", name: "قندیل", platforms: "Android" },
   { repo: "Qandil", name: "قندیل", platforms: "Windows" },
-  { repo: "DROZEN", name: "DROZEN", platforms: "Windows" },
+  { repo: "ARAZO", name: "ARAZO", platforms: "Android" },
   { repo: "Huawei-News", name: "Huawei News", platforms: "Android" },
   { repo: "Grand-Conquest", name: "Grand Conquest" },
   { repo: "Swift-Share", name: "Swift Share", platforms: "Android + Windows" }
