@@ -15,7 +15,7 @@ const projects = [
   ["Numora", "Numora", null, "1.1.1"],
   ["Weather", "قندیل", "Android", "4.1.0"],
   ["Qandil", "قندیل", "Windows", "2.0.2"],
-  ["DROZEN", "DROZEN", "Windows", "0.4.3"],
+  ["ARAZO", "ARAZO", "Android", "3.0.4"],
   ["Huawei-News", "Huawei News", "Android", "0.8.0"],
   ["Grand-Conquest", "Grand Conquest", null, "1.1.4"],
   ["Swift-Share", "Swift Share", "Android + Windows", "4.2.5"]
@@ -189,9 +189,12 @@ async function main() {
     }
     assert.equal(await page.locator("#projectGrid .project-card").count(), 11, "all eleven projects should render");
     assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "قندیل" }).count(), 2, "Android and Windows Qandil should both be listed");
-    assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "DROZEN" }).count(), 1, "DROZEN should be listed");
+    assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "ARAZO" }).count(), 1, "ARAZO should be listed");
+    assert.equal(await page.locator("#qaProjectSelect option[value='ARAZO']").count(), 1, "ARAZO should have an Android device-test selector");
+    await page.locator("#qaProjectSelect").selectOption("ARAZO");
+    assert.equal(await page.locator("#qaList").getByText("نصب ARAZO 3.0.4 و اجرای اولیه روی Android 10/API 29").count(), 1, "ARAZO should expose its Android browser QA checklist");
+    await page.locator("#qaProjectSelect").selectOption("Weather");
     assert.equal(await page.locator("#projectGrid .project-name").filter({ hasText: "Huawei News" }).count(), 1, "Huawei News should be listed");
-    assert.equal(await page.locator("#qaProjectSelect option[value='DROZEN']").count(), 1, "DROZEN should have a device-test selector");
     assert.equal(await page.locator("#qaProjectSelect option[value='Huawei-News']").count(), 1, "Huawei News should have a device-test selector");
     assert.equal(await page.locator(".release-card").count(), 11, "release cards should render for all fixture projects");
     assert.ok((await page.locator("#connectionText").textContent()).includes("۱۱ از ۱۱"), "snapshot status should report all projects using Persian digits");

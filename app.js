@@ -9,7 +9,7 @@ const INITIAL_PROJECTS = [
   { repo:"Numora", name:"Numora", icon:"∑", accent:"#91a3ff" },
   { repo:"Weather", name:"قندیل", icon:"☁", accent:"#6ebbe8", platforms:"Android", buildLabel:"ساخت APK اندروید" },
   { repo:"Qandil", name:"قندیل", icon:"▧", accent:"#a49af2", platforms:"Windows", buildLabel:"ساخت و نصب ویندوز" },
-  { repo:"DROZEN", name:"DROZEN", icon:"◈", accent:"#8f9ce8", platforms:"Windows", buildLabel:"ساخت و نصب ویندوز" },
+  { repo:"ARAZO", name:"ARAZO", icon:"◎", accent:"#82a9e8", platforms:"Android", buildLabel:"ساخت APK اندروید" },
   { repo:"Huawei-News", name:"Huawei News", icon:"✦", accent:"#df7785", platforms:"Android", buildLabel:"ساخت APK اندروید" },
   { repo:"Grand-Conquest", name:"Grand Conquest", icon:"♜", accent:"#e18c9a" },
   { repo:"Swift-Share", name:"Swift Share", icon:"⇄", accent:"#77c8dc", platforms:"Android + Windows", buildLabel:"ساخت اندروید و ویندوز" }
@@ -22,8 +22,17 @@ const QA_CASES = {
   "Qandil": [
     ["install","نصب Windows Setup و اجرای برنامه"],["window","واکنش‌گرایی در اندازه‌های مختلف پنجره"],["weather","بارگذاری هوا، کیفیت هوا و منبع داده"],["rain","نمایش مقدار و زمان بارش"],["search","تغییر شهر و جلوگیری از نمایش پاسخ قدیمی"],["update","ارتقا از نسخهٔ قبلی و نشانگر به‌روزرسانی"]
   ],
-  "DROZEN": [
-    ["install","نصب Setup روی Windows 11 و اجرای اولیه"],["qemu","انتخاب پوشهٔ QEMU شامل qemu-system-x86_64 و qemu-img"],["iso","انتخاب ISO اندروید x86-64"],["disk","ساخت دیسک QCOW2 و حفظ آن پس از اجرای دوباره"],["safety","اطمینان از اینکه دیسک فیزیکی ویندوز به ماشین مجازی متصل نمی‌شود"],["launch","اجرای QEMU، بستن امن و بررسی بازیابی ماشین مجازی"],["adb","تنظیم مسیر اختیاری ADB و نصب یک APK آزمایشی"]
+  "ARAZO": [
+    ["install","نصب ARAZO 3.0.4 و اجرای اولیه روی Android 10/API 29"],
+    ["browse","بازکردن نشانی HTTPS و جست‌وجو از نوار نشانی"],
+    ["navigation","آزمایش بازگشت، جلو، تازه‌سازی و نوار پیشرفت صفحه"],
+    ["tabs","ایجاد، جابه‌جایی و بستن چند زبانه"],
+    ["bookmarks","افزودن، بازکردن و حذف نشانک‌ها"],
+    ["history-downloads","بازکردن تاریخچه و بررسی مدیریت دانلودها"],
+    ["menu","بررسی منوی چهار‌نقطه‌ای و اجرای گزینه‌های اصلی"],
+    ["privacy-theme","آزمایش حالت خصوصی، حالت شب و نمایش دسکتاپ"],
+    ["settings","تغییر تنظیمات مرورگر و بررسی ماندگاری پس از راه‌اندازی دوباره"],
+    ["update","بررسی به‌روزرسانی داخلی و حفظ امضای Mobin Apps"]
   ],
   "Huawei-News": [
     ["install","نصب تازه و اجرای برنامه روی Android 10 به بالا"],["feed","دریافت خبرها از پیش‌نمایش عمومی کانال و حذف موارد تکراری"],["offline","بازکردن خبرهای ذخیره‌شده پس از قطع اینترنت"],["sync","تازه‌سازی دستی و همگام‌سازی پس‌زمینه با فاصلهٔ انتخاب‌شده"],["language","تشخیص زبان و جلوگیری از ترجمهٔ خبر غیرانگلیسی به‌عنوان انگلیسی"],["model","دانلود، استفاده و حذف مدل ترجمهٔ فارسی با Wi-Fi"],["huawei","آزمایش دانلود و اجرای مدل ترجمه روی Huawei بدون Google Play Services"],["backup","خروجی و بازیابی JSON شامل خبرها، علاقه‌مندی‌ها و تنظیمات"],["update","به‌روزرسانی داخلی و حفظ امضای نسخه"]
