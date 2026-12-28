@@ -306,35 +306,56 @@ test("device QA history is bounded to the latest configured entries", () => {
 });
 
 
-test("dashboard project registry covers all eleven repositories without duplicates", () => {
+test("dashboard project registry covers the eleven active app repositories without duplicates", () => {
   const { PROJECTS } = require("../scripts/refresh-dashboard-data.cjs");
   const repos = PROJECTS.map(project => project.repo);
   assert.equal(PROJECTS.length, 11);
   assert.equal(new Set(repos).size, 11);
   for (const repo of [
     "HTML-Runner", "HTML-Editor", "Scanner", "File-Manager", "Numora",
-    "Weather", "Qandil", "DROZEN", "Huawei-News", "Grand-Conquest", "Swift-Share"
+    "Weather", "Qandil", "ARAZO", "Huawei-News", "Grand-Conquest", "Swift-Share"
   ]) {
-    assert.ok(repos.includes(repo), `Missing dashboard project: ${repo}`);
+    assert.ok(repos.includes(repo), "Missing dashboard project: " + repo);
   }
-  assert.equal(PROJECTS.find(project => project.repo === "DROZEN").platforms, "Windows");
+  assert.equal(PROJECTS.find(project => project.repo === "ARAZO").platforms, "Android");
   assert.equal(PROJECTS.find(project => project.repo === "Huawei-News").platforms, "Android");
 });
 
-test("DROZEN installer pipeline provides the current-SHA quality and build result", () => {
-  const sha = "drozen-main";
-  const run = {
-    name: "Build DROZEN Windows Installer",
-    head_sha: sha,
-    status: "completed",
-    conclusion: "success",
-    created_at: "2026-12-22T23:06:31Z"
-  };
-  const result = classifyWorkflowRuns([run], sha);
-  assert.equal(result.quality, run);
-  assert.equal(result.build, run);
+test("ARAZO Android CI and Android Release are classified independently on the current main SHA", () => {
+  const sha = "arazo-main";
+  const androidCi = { name: "Android CI", head_sha: sha, status: "completed", conclusion: "success", created_at: "2026-12-28T19:35:04Z" };
+  const release = { name: "Android Release", head_sha: sha, status: "completed", conclusion: "success", event: "workflow_run", created_at: "2026-12-28T19:38:38Z" };
+  const staleRelease = { name: "Android Release", head_sha: "older-main", status: "completed", conclusion: "failure", created_at: "2026-12-28T19:00:00Z" };
+  const result = classifyWorkflowRuns([staleRelease, release, androidCi], sha);
+  assert.equal(result.quality, androidCi);
+  assert.equal(result.build, release);
+  assert.equal(result.latest, release);
+  assert.equal(result.latestAny, release);
 });
 
+test("ARAZO snapshot uses the current Android CI, release and stable app version", () => {
+  const { buildProjectSnapshot } = require("../dashboard-logic.js");
+  const sha = "arazo-main";
+  const snapshot = buildProjectSnapshot({
+    repo: "ARAZO",
+    name: "ARAZO",
+    platforms: "Android",
+    commit: { sha },
+    runs: [
+      { name: "Android CI", head_sha: sha, status: "completed", conclusion: "success", created_at: "2026-12-28T19:35:04Z" },
+      { name: "Android Release", head_sha: sha, status: "completed", conclusion: "success", created_at: "2026-12-28T19:38:38Z" }
+    ],
+    releases: [
+      { name: "ARAZO 3.0.4", tag_name: "v3.0.4", prerelease: false, draft: false, published_at: "2026-12-27T15:41:40Z", html_url: "https://github.com/Mobinshr/ARAZO/releases/tag/v3.0.4" }
+    ]
+  });
+  assert.equal(snapshot.source, "live");
+  assert.equal(snapshot.name, "ARAZO");
+  assert.equal(snapshot.platforms, "Android");
+  assert.equal(snapshot.version, "3.0.4");
+  assert.equal(snapshot.quality, "success");
+  assert.equal(snapshot.build, "success");
+});
 test("Huawei News Android CI and stable publish are classified separately", () => {
   const sha = "huawei-news-main";
   const androidCi = {
